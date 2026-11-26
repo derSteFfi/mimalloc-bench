@@ -519,7 +519,9 @@ if [ -z "$alloc_run" ]; then
   exit 1
 fi  
 
-readonly benchres="$curdir/benchres.csv"
+readonly resdir="$curdir/../results"
+mkdir -p "$resdir"
+readonly benchres="$resdir/benchres.csv"
 
 procsx2=$((procs * 2))
 procsx4=$((procs * 4))
@@ -567,7 +569,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
   if [ -f "$benchres.line" ]; then
     rm "$benchres.line"
   fi
-  outfile="$curdir/$1-$2-out.txt"
+  outfile="$resdir/$1-$2-out.txt"
   infile="/dev/null"
 #  outfile="/dev/null"
   case "$1" in
@@ -580,8 +582,6 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
       set_spec_bench_dir "$spec_dir/benchspec/CPU/$spec_subdir/run/run_${spec_base}_${spec_bench}_${spec_config}"
       echo "run spec benchmark in: $spec_bench_dir"
       pushd "$spec_bench_dir";;
-    larson*|redis*|xmalloc*|rocksdb*)
-      outfile="$1-$2-out.txt";;
     barnes)
       infile="$benchdir/barnes/input";;
     linux)
@@ -871,7 +871,7 @@ function run_test {  # <test>
 
 # Clear previous results
 rm "$benchres"
-rm -f ./security-*-out.txt
+rm -f "$resdir"/security-*-out.txt
 
 for ((repeat=$repeats; repeat>0; repeat--)); do
   for tst in $tests_run; do
@@ -895,7 +895,7 @@ if test -f "$benchres"; then
   echo ""
 fi
 
-for file in security-*-out.txt
+for file in "$resdir"/security-*-out.txt
 do
   if [ -f "$file" ]; then
     cat "$file"

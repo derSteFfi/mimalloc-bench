@@ -43,7 +43,7 @@ except ImportError:
 if len(sys.argv) != 2:
     print('Usage: %s benchres.csv' % sys.argv[0])
     print('Where benchres.csv is the output of the benchmark script. I.e.')
-    print(' mimalloc-bench/out/bench/benchres.csv')
+    print(' mimalloc-bench/out/results/benchres.csv')
     print()
     print('The script generates a file per allocator for submission to bencher.dev.')
     sys.exit(1)
