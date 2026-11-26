@@ -79,6 +79,7 @@ popd > /dev/null
 pushd "../../bench" > /dev/null
 readonly benchdir=`pwd`
 popd > /dev/null
+readonly allocsdir="$curdir/../allocs"   # canonical allocator libraries
 
 
 # --------------------------------------------------------------------
@@ -88,51 +89,49 @@ function alloc_lib_add {  # <allocator> <variable> <librarypath>
   alloc_libs="$1=$2 $alloc_libs"
 }
 
-readonly lib_rp="`find ${localdevdir}/rp/bin/*/release -name librpmalloc$extso 2> /dev/null`"
-readonly lib_tbb="$localdevdir/tbb/bench_release/libtbbmalloc_proxy$extso"
-readonly lib_tbb_dir="$(dirname $lib_tbb)"
+readonly lib_tbb_dir="$allocsdir"   # the tbb proxy needs libtbbmalloc from the same dir
 
 
-alloc_lib_add "dh"     "$localdevdir/dh/build/libdieharder$extso"
-alloc_lib_add "ff"     "$localdevdir/ff/libffmallocnpmt$extso"
-alloc_lib_add "fg"     "$localdevdir/fg/libfreeguard$extso"
-alloc_lib_add "gd"     "$localdevdir/gd/libguarder$extso"
-alloc_lib_add "hd"     "$localdevdir/hd/build/libhoard$extso"
-alloc_lib_add "hm"     "$localdevdir/hm/out/libhardened_malloc$extso"
-alloc_lib_add "hml"    "$localdevdir/hm/out-light/libhardened_malloc-light$extso"
-alloc_lib_add "iso"    "$localdevdir/iso/build/libisoalloc$extso"
-alloc_lib_add "je"     "$localdevdir/je/lib/libjemalloc$extso"
-alloc_lib_add "lf"     "$localdevdir/lf/liblite-malloc-shared$extso"
-alloc_lib_add "lp"     "$localdevdir/lp/Source/bmalloc/libpas/build-cmake-default/Release/libpas_lib$extso"
-alloc_lib_add "lt"     "$localdevdir/lt/gnu.make.lib/libltalloc$extso"
-alloc_lib_add "mesh"   "$localdevdir/mesh/build/lib/libmesh$extso"
-alloc_lib_add "mng"    "$localdevdir/mng/libmallocng$extso"
-alloc_lib_add "nomesh" "$localdevdir/nomesh/build/lib/libmesh$extso"
+alloc_lib_add "dh"     "$allocsdir/libdh$extso"
+alloc_lib_add "ff"     "$allocsdir/libff$extso"
+alloc_lib_add "fg"     "$allocsdir/libfg$extso"
+alloc_lib_add "gd"     "$allocsdir/libgd$extso"
+alloc_lib_add "hd"     "$allocsdir/libhd$extso"
+alloc_lib_add "hm"     "$allocsdir/libhm$extso"
+alloc_lib_add "hml"    "$allocsdir/libhml$extso"
+alloc_lib_add "iso"    "$allocsdir/libiso$extso"
+alloc_lib_add "je"     "$allocsdir/libje$extso"
+alloc_lib_add "lf"     "$allocsdir/liblf$extso"
+alloc_lib_add "lp"     "$allocsdir/liblp$extso"
+alloc_lib_add "lt"     "$allocsdir/liblt$extso"
+alloc_lib_add "mesh"   "$allocsdir/libmesh$extso"
+alloc_lib_add "mng"    "$allocsdir/libmng$extso"
+alloc_lib_add "nomesh" "$allocsdir/libnomesh$extso"
 alloc_lib_add "pa"     "$localdevdir/pa/partition_alloc_builder/out/Default/libpalib$extso"
-alloc_lib_add "kp"     "$localdevdir/kp/out/libkamepoolalloc$extso"
-alloc_lib_add "rp"     "$lib_rp"
-alloc_lib_add "sc"     "$localdevdir/sc/out/Release/lib.target/libscalloc$extso"
-alloc_lib_add "scudo"  "$localdevdir/scudo/compiler-rt/lib/scudo/standalone/libscudo$extso"
-alloc_lib_add "sg"     "$localdevdir/sg/libSlimGuard.so"
-alloc_lib_add "sm"     "$localdevdir/sm/release/lib/libsupermalloc$extso"
-alloc_lib_add "sn"     "$localdevdir/sn/release/libsnmallocshim$extso"
-alloc_lib_add "s"      "$localdevdir/s/target/release/libsmalloc_ffi$extso"
-alloc_lib_add "sn-sec" "$localdevdir/sn/release/libsnmallocshim-checks$extso"
-alloc_lib_add "tbb"    "$lib_tbb"
-alloc_lib_add "tc"     "$localdevdir/tc/.libs/libtcmalloc_minimal$extso"
-alloc_lib_add "tcg"    "$localdevdir/tcg/bazel-bin/tcmalloc/libtcmalloc$extso"
-alloc_lib_add "yal"    "$localdevdir/yal/yalloc$extso"
-alloc_lib_add "rmalloc" "$localdevdir/rmalloc/build/lib/release/librmalloc$extso"
+alloc_lib_add "kp"     "$allocsdir/libkp$extso"
+alloc_lib_add "rp"     "$allocsdir/librp$extso"
+alloc_lib_add "sc"     "$allocsdir/libsc$extso"
+alloc_lib_add "scudo"  "$allocsdir/libscudo$extso"
+alloc_lib_add "sg"     "$allocsdir/libsg$extso"
+alloc_lib_add "sm"     "$allocsdir/libsm$extso"
+alloc_lib_add "sn"     "$allocsdir/libsn$extso"
+alloc_lib_add "s"      "$allocsdir/libs$extso"
+alloc_lib_add "sn-sec" "$allocsdir/libsn-sec$extso"
+alloc_lib_add "tbb"    "$allocsdir/libtbb$extso"
+alloc_lib_add "tc"     "$allocsdir/libtc$extso"
+alloc_lib_add "tcg"    "$allocsdir/libtcg$extso"
+alloc_lib_add "yal"    "$allocsdir/libyal$extso"
+alloc_lib_add "rmalloc" "$allocsdir/librmalloc$extso"
 
-alloc_lib_add "mi"     "$localdevdir/mi/out/release/libmimalloc$extso"
-alloc_lib_add "mi-sec" "$localdevdir/mi/out/secure/libmimalloc-secure$extso"
-alloc_lib_add "mi-dbg" "$localdevdir/mi/out/debug/libmimalloc-debug$extso"
-alloc_lib_add "mi2"     "$localdevdir/mi2/out/release/libmimalloc$extso"
-alloc_lib_add "mi2-sec" "$localdevdir/mi2/out/secure/libmimalloc-secure$extso"
-alloc_lib_add "mi2-dbg" "$localdevdir/mi2/out/debug/libmimalloc-debug$extso"
-alloc_lib_add "mi3"     "$localdevdir/mi3/out/release/libmimalloc$extso"
-alloc_lib_add "mi3-sec" "$localdevdir/mi3/out/secure/libmimalloc-secure$extso"
-alloc_lib_add "mi3-dbg" "$localdevdir/mi3/out/debug/libmimalloc-debug$extso"
+alloc_lib_add "mi"     "$allocsdir/libmi$extso"
+alloc_lib_add "mi-sec" "$allocsdir/libmi-sec$extso"
+alloc_lib_add "mi-dbg" "$allocsdir/libmi-dbg$extso"
+alloc_lib_add "mi2"     "$allocsdir/libmi2$extso"
+alloc_lib_add "mi2-sec" "$allocsdir/libmi2-sec$extso"
+alloc_lib_add "mi2-dbg" "$allocsdir/libmi2-dbg$extso"
+alloc_lib_add "mi3"     "$allocsdir/libmi3$extso"
+alloc_lib_add "mi3-sec" "$allocsdir/libmi3-sec$extso"
+alloc_lib_add "mi3-dbg" "$allocsdir/libmi3-dbg$extso"
 
 xmidir="$localdevdir/../../mi"
 if ! [ -d "$xmidir" ]; then
@@ -229,7 +228,7 @@ function list_installed {  # print all allocators whose library exists
     if test "$alloc" != "sys"; then
       lib=$(get_so_path "$alloc")
       if test -n "$lib" -a -f "$lib"; then
-        printf "  %-9s %s\n" "$alloc:" "${lib#$localdevdir/}"
+        printf "  %-9s %s\n" "$alloc:" "${lib#$curdir/../}"
       fi
     fi
   done
