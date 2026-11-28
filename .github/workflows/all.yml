@@ -13,7 +13,30 @@ on:
     - cron: '0 0 * * 1'
 
 jobs:
+  # ci: seed, platform-independent
+  seed-archives:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Cache downloaded archives
+        id: archives
+        uses: actions/cache@v6
+        with:
+          path: archives
+          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
+          restore-keys: archives-
+
+      # ci: -k + one retry (make re-fetches only missing); a dead pin plants the partial set
+      - name: Download archives
+        if: steps.archives.outputs.cache-hit != 'true'
+        run: |
+          make -k clean-archives download-archives || \
+            make -k clean-archives download-archives || true
+
   build-and-run:
+    needs: seed-archives
     strategy:
       matrix:
         platform: [ubuntu, alpine, fedora]
