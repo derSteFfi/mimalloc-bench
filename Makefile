@@ -57,7 +57,7 @@ ifeq ($(shell uname -m), aarch64)
 gd_ENV := ARC4RNG=1
 endif
 
-.PHONY: all allocs hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg benchmarks benchmarks_all benchmarks_big clean-archives download-archives
+.PHONY: all allocs hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg benchmarks benchmarks_all lean linux lua mathlib redis rocksdb clean-archives download-archives
 
 benchmarks: bench/CMakeLists.txt bench/shbench/sh6bench-new.c bench/shbench/sh8bench-new.c $(PDFDOC)
 	cmake -B out/bench -S bench
@@ -105,12 +105,12 @@ bench/shbench/%.zip:
 out/allocs:
 	mkdir -p $@
 
-$(BENCHMARKS_EXTERN): %: extern/%/.built
 $(ALLOCS): %: out/allocs/lib%.$(EXTSO)
 
-extern/%/.built: extern/%/.unpacked
-	make -C $(@D) $($*_ENV) -j$(PROCS)
-	touch $@
+lua linux mathlib: %: extern/%/.unpacked
+lean: extern/lean/bin/lean
+redis: out/bench/redis-server out/bench/redis-cli out/bench/redis-benchmark
+rocksdb: out/bench/db_bench out/bench/librocksdb.so.11.1
 
 # variant aliases (libraries installed by the rules below)
 hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg: %: out/allocs/lib%.$(EXTSO)
@@ -397,31 +397,35 @@ out/allocs/libyal.$(EXTSO): extern/yal/.unpacked | out/allocs
 	cp extern/yal/yalloc.so $@
 
 ########################################################################
-# benchmarks residing in ./extern                                      #
+# BENCHMARKS: redis and rocksdb are collected into out/bench; lean is  #
+# consumed in its tree (the run needs the stdlib and library beside    #
+# the binary); lua, linux and mathlib are fetch-only - building them   #
+# IS the benchmark.                                                    #
 ########################################################################
-# lean: cmake
-extern/lean/.built: extern/lean/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/lean.patch
-	mkdir -p $(@D)/out/release
-	env CC=gcc CXX="g++" cmake -S $(@D)/src -B $(@D)/out/release -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
-	make -C $(@D)/out/release -j$(PROCS) bin_lean
-	touch $@
+out/bench:
+	mkdir -p $@
 
-# mathlib only needs to be fetched; the benchmark itself builds it via leanpkg
-extern/mathlib/.built: extern/mathlib/.unpacked
-	touch $@
-
-# lua only needs to be fetched, not more.
-extern/lua/.built: extern/lua/.unpacked
-	touch $@
-
-# linux only needs to be fetched, not more.
-extern/linux/.built: extern/linux/.unpacked
-	touch $@
+# one redis build produces server, cli and benchmark
+out/bench/redis-server out/bench/redis-cli out/bench/redis-benchmark &: extern/redis/.unpacked | out/bench
+	make -C extern/redis $(redis_ENV) -j$(PROCS)
+	cp -f extern/redis/src/redis-server extern/redis/src/redis-cli extern/redis/src/redis-benchmark out/bench/
 
 # rocksdb: musl defines neither _POSIX_C_SOURCE nor _XOPEN_SOURCE by default,
-# which makes rocksdb allocate its cache shards with plain malloc
-extern/rocksdb/.built: extern/rocksdb/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/rocksdb_cacheline_alloc.patch
-	make -C $(@D) $(rocksdb_ENV) -j$(PROCS)
-	touch $@
+# which makes rocksdb allocate its cache shards with plain malloc.
+# db_bench is built shared (RUNPATH $ORIGIN) and needs its SONAME beside it.
+# The patch step tolerates an already-patched tree (warm collect): -N skips
+# applied hunks but exits 1, so failure falls back to a reverse-dry-run probe.
+out/bench/db_bench out/bench/librocksdb.so.11.1 &: extern/rocksdb/.unpacked patches/rocksdb_cacheline_alloc.patch | out/bench
+	patch -d extern/rocksdb -p1 -N -r- < patches/rocksdb_cacheline_alloc.patch || \
+	  patch -d extern/rocksdb -p1 -r- -R --dry-run < patches/rocksdb_cacheline_alloc.patch >/dev/null 2>&1
+	make -C extern/rocksdb $(rocksdb_ENV) -j$(PROCS)
+	cp -f extern/rocksdb/db_bench extern/rocksdb/librocksdb.so.11.1 out/bench/
+
+# lean: cmake; the build stays in the tree (its bin/ is the freshness unit).
+# The patch step tolerates an already-patched tree (see rocksdb).
+extern/lean/bin/lean: extern/lean/.unpacked patches/lean.patch
+	patch -d extern/lean -p1 -N -r- < patches/lean.patch || \
+	  patch -d extern/lean -p1 -r- -R --dry-run < patches/lean.patch >/dev/null 2>&1
+	mkdir -p extern/lean/out/release
+	env CC=gcc CXX="g++" cmake -S extern/lean/src -B extern/lean/out/release -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+	make -C extern/lean/out/release -j$(PROCS) bin_lean
