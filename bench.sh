@@ -163,9 +163,9 @@ fi
 readonly luadir="$localdevdir/lua"
 readonly leandir="$localdevdir/lean"
 readonly leanmldir="$leandir/../mathlib"
-readonly redis_dir="$localdevdir/redis/src"
+readonly redis_dir="$curdir"
 readonly pdfdoc="$localdevdir/large.pdf" 
-readonly rocksdb_dir="$localdevdir/rocksdb"
+readonly rocksdb_dir="$curdir"
 readonly linux_dir="$localdevdir/linux"
 
 readonly spec_dir="$localdevdir/../../spec2017"
@@ -594,7 +594,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
        echo "start server"
        tmpfile=$(mktemp)
        (
-         $timecmd -a -o "$benchres.line" -f "$1${benchfill:${#1}} $2${allocfill:${#2}} %e %M %U %S %F %R" /usr/bin/env $3 $redis_dir/redis-server > "$outfile.server.txt"
+         $timecmd -a -o "$benchres.line" -f "$1${benchfill:${#1}} $2${allocfill:${#2}} %e %M %U %S %F %R" /usr/bin/env $3 $redis_dir/redis-server --dir /tmp > "$outfile.server.txt"
          echo $? > "$tmpfile"
        ) &
        local serverjob=$!
