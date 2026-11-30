@@ -36,32 +36,3 @@ RUN apk add -q clang lld unzip dos2unix bc gmp-dev wget cmake python3 ruby \
   util-linux sed ghostscript libatomic gflags-dev readline-dev snappy-dev cargo \
   flex bison elfutils-dev
 RUN apk add -q bazel@testing
-
-FROM ${platform} AS bench-env
-
-# Pull mimalloc-bench
-RUN mkdir -p /mimalloc-bench
-COPY . /mimalloc-bench
-
-WORKDIR /mimalloc-bench
-
-RUN make benchmarks
-RUN make redis
-RUN make rocksdb
-RUN make lean
-RUN make lua
-RUN make linux
-
-FROM bench-env AS benchmark
-
-WORKDIR /mimalloc-bench
-
-ARG allocator=mi
-ARG benchs=cfrac
-ARG repeats=1
-
-RUN make $allocator
-
-# Run benchmarks
-WORKDIR /mimalloc-bench/out/bench
-RUN ../../bench.sh $allocator $benchs -r=$repeats
