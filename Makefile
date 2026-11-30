@@ -57,15 +57,7 @@ ifeq ($(shell uname -m), aarch64)
 gd_ENV := ARC4RNG=1
 endif
 
-extern/gd/.built: extern/gd/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/gd.patch
-ifeq ($(shell uname -m), aarch64)
-	sed -i_orig 's/getentropy(/_getentropy(/g' $(@D)/rng/arc4random.{c,h}
-endif
-	make -C $(@D) $(gd_ENV) -j$(PROCS)
-	touch $@
-
-.PHONY: all allocs benchmarks benchmarks_all benchmarks_big clean-archives download-archives
+.PHONY: all allocs hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg benchmarks benchmarks_all benchmarks_big clean-archives download-archives
 
 benchmarks: bench/CMakeLists.txt bench/shbench/sh6bench-new.c bench/shbench/sh8bench-new.c $(PDFDOC)
 	cmake -B out/bench -S bench
@@ -105,17 +97,35 @@ bench/shbench/%.zip:
 	@(echo "$($*_SHA256SUM) $@" | $(SHA256SUM) $(SHA256SUM_FLAGS)) || { echo $(err_msg); exit 1; }
 
 ########################################################################
-# ALLOCS: generic targets for the standard scheme: download, unpack,   #
-# configure (nop for the standard), compile (using make).              #
+# ALLOCS: allocator libraries are collected into out/allocs; the       #
+# canonical library artifact is the make target and the freshness      #
+# unit.                                                                #
 ########################################################################
 
-# Todo: check for the big benchmarks
+out/allocs:
+	mkdir -p $@
+
 $(BENCHMARKS_EXTERN): %: extern/%/.built
-$(ALLOCS): %: extern/%/.built
+$(ALLOCS): %: out/allocs/lib%.$(EXTSO)
 
 extern/%/.built: extern/%/.unpacked
 	make -C $(@D) $($*_ENV) -j$(PROCS)
 	touch $@
+
+# variant aliases (libraries installed by the rules below)
+hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg: %: out/allocs/lib%.$(EXTSO)
+
+# Default scheme: build the tree in extern with the unit's _ENV flags,
+# then install the library at the unit's _LIB location.
+out/allocs/lib%.$(EXTSO): extern/%/.unpacked | out/allocs
+	make -C extern/$* $($*_ENV) -j$(PROCS)
+	cp extern/$*/$($*_LIB) $@
+
+fg_LIB=libfreeguard.$(EXTSO)
+iso_LIB=build/libisoalloc.$(EXTSO)
+lf_LIB=liblite-malloc-shared.$(EXTSO)
+lt_LIB=gnu.make.lib/libltalloc.$(EXTSO)
+sg_LIB=libSlimGuard.so
 
 dh_TAR_FLAG=--wildcards --exclude=*/docs --exclude=*/benchmarks --exclude=*/src/{exterminator,local,replicated}
 sm_TAR_FLAG=--wildcards --exclude=*/{.junk,benchmarks,coverage,debug,doc,other-mallocs,paper,short-talk,talk,tests,tools}
@@ -158,45 +168,56 @@ clean-archives:
 # ALLOCS: nontrivial cases
 ########################################################################
 #dh: uses cmake
-extern/dh/.configured: extern/dh/.unpacked
-	cmake -S $(@D) -B $(@D)/build -D BUILD_DIEHARDER=1
-	touch $@
+out/allocs/libdh.$(EXTSO): extern/dh/.unpacked | out/allocs
+	cmake -S extern/dh -B extern/dh/build -D BUILD_DIEHARDER=1
+	cmake --build extern/dh/build -j $(PROCS)
+	cp extern/dh/build/libdieharder.$(EXTSO) $@
 
-extern/dh/.built: extern/dh/.configured
-	cmake --build $(@D)/build -j $(PROCS)
-	touch $@
+#ff: patch, then make
+out/allocs/libff.$(EXTSO): extern/ff/.unpacked | out/allocs
+	patch -d extern/ff -p1 -N -r- < patches/ff.patch
+	make -C extern/ff $(ff_ENV) -j$(PROCS)
+	cp extern/ff/libffmallocnpmt.$(EXTSO) $@
 
-extern/ff/.built: extern/ff/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/ff.patch
-	make -C $(@D) $(ff_ENV) -j$(PROCS)
-	touch $@
+#gd: patch, and arc4 on arm
+out/allocs/libgd.$(EXTSO): extern/gd/.unpacked | out/allocs
+	patch -d extern/gd -p1 -N -r- < patches/gd.patch
+ifeq ($(shell uname -m), aarch64)
+	sed -i_orig 's/getentropy(/_getentropy(/g' extern/gd/rng/arc4random.{c,h}
+endif
+	make -C extern/gd $(gd_ENV) -j$(PROCS)
+	cp extern/gd/libguarder.$(EXTSO) $@
 
 #hd: cmake
-extern/hd/.built: extern/hd/.unpacked
-	cmake -S $(@D) -B $(@D)/build -DCMAKE_BUILD_TYPE=Release
-	cmake --build $(@D)/build -j$(PROCS)
-	touch $@
+out/allocs/libhd.$(EXTSO): extern/hd/.unpacked | out/allocs
+	cmake -S extern/hd -B extern/hd/build -DCMAKE_BUILD_TYPE=Release
+	cmake --build extern/hd/build -j$(PROCS)
+	cp extern/hd/build/libhoard.$(EXTSO) $@
 
 #hm/hml (hm light): built from the same source, differently configured
 hm_ENV=CONFIG_NATIVE=true CONFIG_WERROR=false VARIANT=default
 hml_ENV=CONFIG_NATIVE=true CONFIG_WERROR=false VARIANT=light
-extern/hm/.built: extern/hm/.unpacked
-	make -C $(@D) $(hm_ENV) -j$(PROCS)
-	make -C $(@D) $(hml_ENV) -j$(PROCS)
-	touch $@
+out/allocs/libhm.$(EXTSO): extern/hm/.unpacked | out/allocs
+	make -C extern/hm $(hm_ENV) -j$(PROCS)
+	cp extern/hm/out/libhardened_malloc.$(EXTSO) $@
+
+out/allocs/libhml.$(EXTSO): extern/hm/.unpacked | out/allocs
+	make -C extern/hm $(hml_ENV) -j$(PROCS)
+	cp extern/hm/out-light/libhardened_malloc-light.$(EXTSO) $@
 
 #je: needs configure
-extern/je/.built: extern/je/config.status
-	make -C $(@D) -j$(PROCS)
-	touch $@
+#je: needs configure
+out/allocs/libje.$(EXTSO): extern/je/config.status | out/allocs
+	make -C extern/je -j$(PROCS)
+	cp extern/je/lib/libjemalloc.$(EXTSO) $@
 
 extern/je/config.status: extern/je/.unpacked
 	cd $(@D) && ./autogen.sh --enable-doc=no --enable-static=no --disable-stats
 
 # lp: partial checkout and some fixes
-extern/lp/.built: extern/lp/.unpacked
-	cd $(@D)/Source/bmalloc/libpas && CC=clang CXX=clang++ LDFLAGS='-lpthread -latomic -pthread' bash ./build.sh -s cmake -v default -t pas_lib
-	touch $@
+out/allocs/liblp.$(EXTSO): extern/lp/.unpacked | out/allocs
+	cd extern/lp/Source/bmalloc/libpas && CC=clang CXX=clang++ LDFLAGS='-lpthread -latomic -pthread' bash ./build.sh -s cmake -v default -t pas_lib
+	cp extern/lp/Source/bmalloc/libpas/build-cmake-default/Release/libpas_lib.$(EXTSO) $@
 
 extern/lp/.unpacked: archives/lp-$(lp_LABEL).clone
 	rm -rf $(@D)
@@ -209,68 +230,102 @@ extern/lp/.unpacked: archives/lp-$(lp_LABEL).clone
 	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/cmake --build $$build_dir --parallel/cmake --build $$build_dir --target pas_lib --parallel/' build.sh
 	echo "$(lp_LABEL) $(lp_VERSION)" > $@
 
-# mi,mi2: cmake, and 3 different variants
-extern/mi/.built extern/mi2/.built extern/mi3/.built: extern/%/.built: extern/%/.unpacked
-	cmake -S $(@D) -B $(@D)/out/release
-	cmake --build $(@D)/out/release -j$(PROCS)
-	cmake -S $(@D) -B $(@D)/out/debug -DMI_CHECK_FULL=ON
-	cmake --build $(@D)/out/debug -j$(PROCS)
-	cmake -S $(@D) -B $(@D)/out/secure -DMI_SECURE=ON
-	cmake --build $(@D)/out/secure -j$(PROCS)
-	touch $@
+# mi,mi2,mi3: cmake, and 3 different variants
+out/allocs/libmi.$(EXTSO): extern/mi/.unpacked | out/allocs
+	cmake -S extern/mi -B extern/mi/out/release
+	cmake --build extern/mi/out/release -j$(PROCS)
+	cp extern/mi/out/release/libmimalloc.$(EXTSO) $@
+
+out/allocs/libmi-sec.$(EXTSO): extern/mi/.unpacked | out/allocs
+	cmake -S extern/mi -B extern/mi/out/secure -DMI_SECURE=ON
+	cmake --build extern/mi/out/secure -j$(PROCS)
+	cp extern/mi/out/secure/libmimalloc-secure.$(EXTSO) $@
+
+out/allocs/libmi-dbg.$(EXTSO): extern/mi/.unpacked | out/allocs
+	cmake -S extern/mi -B extern/mi/out/debug -DMI_CHECK_FULL=ON
+	cmake --build extern/mi/out/debug -j$(PROCS)
+	cp extern/mi/out/debug/libmimalloc-debug.$(EXTSO) $@
+
+out/allocs/libmi2.$(EXTSO): extern/mi2/.unpacked | out/allocs
+	cmake -S extern/mi2 -B extern/mi2/out/release
+	cmake --build extern/mi2/out/release -j$(PROCS)
+	cp extern/mi2/out/release/libmimalloc.$(EXTSO) $@
+
+out/allocs/libmi2-sec.$(EXTSO): extern/mi2/.unpacked | out/allocs
+	cmake -S extern/mi2 -B extern/mi2/out/secure -DMI_SECURE=ON
+	cmake --build extern/mi2/out/secure -j$(PROCS)
+	cp extern/mi2/out/secure/libmimalloc-secure.$(EXTSO) $@
+
+out/allocs/libmi2-dbg.$(EXTSO): extern/mi2/.unpacked | out/allocs
+	cmake -S extern/mi2 -B extern/mi2/out/debug -DMI_CHECK_FULL=ON
+	cmake --build extern/mi2/out/debug -j$(PROCS)
+	cp extern/mi2/out/debug/libmimalloc-debug.$(EXTSO) $@
+
+out/allocs/libmi3.$(EXTSO): extern/mi3/.unpacked | out/allocs
+	cmake -S extern/mi3 -B extern/mi3/out/release
+	cmake --build extern/mi3/out/release -j$(PROCS)
+	cp extern/mi3/out/release/libmimalloc.$(EXTSO) $@
+
+out/allocs/libmi3-sec.$(EXTSO): extern/mi3/.unpacked | out/allocs
+	cmake -S extern/mi3 -B extern/mi3/out/secure -DMI_SECURE=ON
+	cmake --build extern/mi3/out/secure -j$(PROCS)
+	cp extern/mi3/out/secure/libmimalloc-secure.$(EXTSO) $@
+
+out/allocs/libmi3-dbg.$(EXTSO): extern/mi3/.unpacked | out/allocs
+	cmake -S extern/mi3 -B extern/mi3/out/debug -DMI_CHECK_FULL=ON
+	cmake --build extern/mi3/out/debug -j$(PROCS)
+	cp extern/mi3/out/debug/libmimalloc-debug.$(EXTSO) $@
 
 #mesh: cmake, out of tree
-extern/mesh/.built: extern/mesh/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/mesh.patch
-	cmake -S $(@D) -B $(@D)/out
+out/allocs/libmesh.$(EXTSO): extern/mesh/.unpacked | out/allocs
+	patch -d extern/mesh -p1 -N -r- < patches/mesh.patch
+	cmake -S extern/mesh -B extern/mesh/out
 	# single job: https://github.com/plasma-umass/Mesh/issues/96
-	cmake --build $(@D)/out -j1
-	touch $@
+	cmake --build extern/mesh/out -j1
+	cp extern/mesh/build/lib/libmesh.$(EXTSO) $@
 
 #nomesh: cmake, with meshing switched off, on a fresh unpatched copy
-extern/nomesh/.built: archives/mesh-$(mesh_LABEL).tar.gz
-	rm -rf $(@D)
-	mkdir -p $(@D)
-	tar -x --strip-components=1 --overwrite -f $< -C $(@D)
-	cmake -S $(@D) -B $(@D)/out -DDISABLE_MESHING=ON
+out/allocs/libnomesh.$(EXTSO): archives/mesh-$(mesh_LABEL).tar.gz | out/allocs
+	rm -rf extern/nomesh
+	mkdir -p extern/nomesh
+	tar -x --strip-components=1 --overwrite -f $< -C extern/nomesh
+	cmake -S extern/nomesh -B extern/nomesh/out -DDISABLE_MESHING=ON
 	# single job: https://github.com/plasma-umass/Mesh/issues/96
-	cmake --build $(@D)/out -j1
-	touch $@
+	cmake --build extern/nomesh/out -j1
+	cp extern/nomesh/build/lib/libmesh.$(EXTSO) $@
 
 #mng: make, with a patch
-extern/mng/.built: extern/mng/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/mng.patch
-	make -C $(@D) $(mng_ENV) -j$(PROCS)
-	touch $@
+out/allocs/libmng.$(EXTSO): extern/mng/.unpacked | out/allocs
+	patch -d extern/mng -p1 -N -r- < patches/mng.patch
+	make -C extern/mng $(mng_ENV) -j$(PROCS)
+	cp extern/mng/libmallocng.$(EXTSO) $@
 
-# rmalloc: uses CMake
-extern/rmalloc/.built: extern/rmalloc/.configured
-	cmake --build $(@D)/build --preset linux-release -j$(PROCS)
-	touch $@
-extern/rmalloc/.configured: extern/rmalloc/.unpacked
-	cmake -S $(@D) -B $(@D)/build --preset linux-release
-	touch $@
+# rmalloc: uses CMake presets
+out/allocs/librmalloc.$(EXTSO): extern/rmalloc/.unpacked | out/allocs
+	cmake -S extern/rmalloc -B extern/rmalloc/build --preset linux-release
+	cmake --build extern/rmalloc/build --preset linux-release -j$(PROCS)
+	cp extern/rmalloc/build/lib/release/librmalloc.$(EXTSO) $@
 
 #rp: uses ninja, one fix in build.ninja
 extern/rp/build.ninja: extern/rp/.unpacked
 	cd $(@D) && python3 configure.py
 	sed -i 's/-Werror//' $(@D)/build.ninja
 
-extern/rp/.built: extern/rp/build.ninja
-	cd $(@D) && ninja
-	touch $@
+out/allocs/librp.$(EXTSO): extern/rp/build.ninja | out/allocs
+	cd extern/rp && ninja
+	cp $$(find extern/rp/bin -name librpmalloc.$(EXTSO) | head -n 1) $@
 
 #kp: cmake, builds in kp/out
-extern/kp/.built: extern/kp/.unpacked
-	cmake -S $(@D) -B $(@D)/out -DCMAKE_BUILD_TYPE=Release
-	cmake --build $(@D)/out -j $(PROCS)
-	touch $@
+out/allocs/libkp.$(EXTSO): extern/kp/.unpacked | out/allocs
+	cmake -S extern/kp -B extern/kp/out -DCMAKE_BUILD_TYPE=Release
+	cmake --build extern/kp/out -j $(PROCS)
+	cp extern/kp/out/libkamepoolalloc.$(EXTSO) $@
 
 #sc: gyp -> make
 sc_ENV=BUILDTYPE=Release
-extern/sc/.built: extern/sc/Makefile
-	make -C $(@D) $(sc_ENV) -j$(PROCS)
-	touch $@
+out/allocs/libsc.$(EXTSO): extern/sc/Makefile | out/allocs
+	make -C extern/sc $(sc_ENV) -j$(PROCS)
+	cp extern/sc/out/Release/lib.target/libscalloc.$(EXTSO) $@
 
 extern/sc/Makefile: extern/sc/tools/gyp
 	cd $(@D) && tools/gyp --depth=. scalloc.gyp
@@ -288,59 +343,58 @@ extern/scudo/.unpacked: archives/scudo-$(scudo_LABEL).clone
 	git -C $(@D) checkout --detach FETCH_HEAD
 	echo "$(scudo_LABEL) $(scudo_VERSION)" > $@
 
-extern/scudo/.built: extern/scudo/.unpacked
-	cd $(@D)/compiler-rt/lib/scudo/standalone && clang++ -flto -fuse-ld=lld -fPIC -fno-exceptions $(CXXFLAGS) -fno-rtti -fvisibility=internal -O3 -I include -shared -o libscudo.$(EXTSO) *.cpp
-	touch $@
+out/allocs/libscudo.$(EXTSO): extern/scudo/.unpacked | out/allocs
+	cd extern/scudo/compiler-rt/lib/scudo/standalone && clang++ -flto -fuse-ld=lld -fPIC -fno-exceptions $(CXXFLAGS) -fno-rtti -fvisibility=internal -O3 -I include -shared -o libscudo.$(EXTSO) *.cpp
+	cp extern/scudo/compiler-rt/lib/scudo/standalone/libscudo.$(EXTSO) $@
 
 #sm: make, but a fix before
-extern/sm/.built: extern/sm/.unpacked
-	sed -i "s/-Werror//" $(@D)/Makefile.include
-	make -C $(@D)/release -j$(PROCS) ../release/lib/libsupermalloc.so
-	touch $@
+out/allocs/libsm.$(EXTSO): extern/sm/.unpacked | out/allocs
+	sed -i "s/-Werror//" extern/sm/Makefile.include
+	make -C extern/sm/release -j$(PROCS) ../release/lib/libsupermalloc.so
+	cp extern/sm/release/lib/libsupermalloc.$(EXTSO) $@
 
-#sn: cmake+ninja, builds in sn/release
-extern/sn/.built: extern/sn/release/build.ninja
-	cd $(@D)/release && ninja libsnmallocshim.$(EXTSO) libsnmallocshim-checks.$(EXTSO)
-	touch $@
-
+#sn: cmake+ninja, builds in sn/release; also builds the checks variant
 extern/sn/release/build.ninja: extern/sn/.unpacked
 	env CXX=clang++ cmake -S $(@D)/.. -B $(@D) -G Ninja -DCMAKE_BUILD_TYPE=Release -DSNMALLOC_CLEANUP=CXX11_DESTRUCTORS
 
-#tbb: cmake to configure
-extern/tbb/.built: extern/tbb/.configured
-	make -C $(@D) -j$(PROCS)
-	touch $@
+out/allocs/libsn.$(EXTSO) out/allocs/libsn-sec.$(EXTSO) &: extern/sn/release/build.ninja | out/allocs
+	cd extern/sn/release && ninja libsnmallocshim.$(EXTSO) libsnmallocshim-checks.$(EXTSO)
+	cp extern/sn/release/libsnmallocshim.$(EXTSO) out/allocs/libsn.$(EXTSO)
+	cp extern/sn/release/libsnmallocshim-checks.$(EXTSO) out/allocs/libsn-sec.$(EXTSO)
 
-extern/tbb/.configured: extern/tbb/.unpacked
-	cd $(@D) && cmake -DCMAKE_BUILD_TYPE=Release -DTBB_BUILD=OFF -DTBB_TEST=OFF -DTBB_OUTPUT_DIR_BASE=bench -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .
-	touch $@
+#tbb: cmake to configure; the proxy needs libtbbmalloc alongside it
+out/allocs/libtbb.$(EXTSO): extern/tbb/.unpacked | out/allocs
+	cd extern/tbb && cmake -DCMAKE_BUILD_TYPE=Release -DTBB_BUILD=OFF -DTBB_TEST=OFF -DTBB_OUTPUT_DIR_BASE=bench -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .
+	make -C extern/tbb -j$(PROCS)
+	cp extern/tbb/bench_release/libtbbmalloc.$(EXTSO) out/allocs/libtbbmalloc.$(EXTSO)
+	cp extern/tbb/bench_release/libtbbmalloc_proxy.$(EXTSO) out/allocs/libtbb.$(EXTSO)
 
 #tc: autogen+configure
-extern/tc/.built: extern/tc/Makefile
-	make -C $(@D) -j $(PROCS)
-	touch $@
+extern/tc/configure: extern/tc/.unpacked
+	cd $(@D) && ./autogen.sh
 
 extern/tc/Makefile: extern/tc/configure
 	cd $(@D) && CXXFLAGS="$(CXXFLAGS) -w -DNDEBUG -O2" ./configure --enable-minimal --disable-debugalloc
 
-extern/tc/configure: extern/tc/.unpacked
-	cd $(@D) && ./autogen.sh
+out/allocs/libtc.$(EXTSO): extern/tc/Makefile | out/allocs
+	make -C extern/tc -j $(PROCS)
+	cp extern/tc/.libs/libtcmalloc_minimal.$(EXTSO) $@
 
 #tcg: bazel
-extern/tcg/.built: extern/tcg/.unpacked
-	patch -d $(@D) -p1 -N -r- < patches/tcg.patch
-	cd $(@D) && bazel build -c opt tcmalloc //tcmalloc:libtcmalloc.so
-	touch $@
+out/allocs/libtcg.$(EXTSO): extern/tcg/.unpacked | out/allocs
+	patch -d extern/tcg -p1 -N -r- < patches/tcg.patch
+	cd extern/tcg && bazel build -c opt tcmalloc //tcmalloc:libtcmalloc.so
+	cp extern/tcg/bazel-bin/tcmalloc/libtcmalloc.$(EXTSO) $@
 
 #s: rust workspace
-extern/s/.built: extern/s/.unpacked
-	cd $(@D) && cargo build --release --package smalloc-ffi
-	touch $@
+out/allocs/libs.$(EXTSO): extern/s/.unpacked | out/allocs
+	cd extern/s && cargo build --release --package smalloc-ffi
+	cp extern/s/target/release/libsmalloc_ffi.$(EXTSO) $@
 
 #yal: custom shell script
-extern/yal/.built: extern/yal/.unpacked
-	cd $(@D) && ./build.sh -V
-	touch $@
+out/allocs/libyal.$(EXTSO): extern/yal/.unpacked | out/allocs
+	cd extern/yal && ./build.sh -V
+	cp extern/yal/yalloc.so $@
 
 ########################################################################
 # benchmarks residing in ./extern                                      #
