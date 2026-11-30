@@ -108,7 +108,7 @@ out/allocs:
 $(ALLOCS): %: out/allocs/lib%.$(EXTSO)
 
 lua linux mathlib: %: extern/%/.unpacked
-lean: extern/lean/bin/lean
+lean: out/bench/lean
 redis: out/bench/redis-server out/bench/redis-cli out/bench/redis-benchmark
 rocksdb: out/bench/db_bench out/bench/librocksdb.so.11.1
 
@@ -397,10 +397,10 @@ out/allocs/libyal.$(EXTSO): extern/yal/.unpacked | out/allocs
 	cp extern/yal/yalloc.so $@
 
 ########################################################################
-# BENCHMARKS: redis and rocksdb are collected into out/bench; lean is  #
-# consumed in its tree (the run needs the stdlib and library beside    #
-# the binary); lua, linux and mathlib are fetch-only - building them   #
-# IS the benchmark.                                                    #
+# BENCHMARKS: redis, rocksdb and lean's binaries are collected into    #
+# out/bench; lean's workload (the library sources its run compiles)    #
+# and leanpkg's sources stay working state in the tree; lua, linux     #
+# and mathlib are fetch-only - building them IS the benchmark.         #
 ########################################################################
 out/bench:
 	mkdir -p $@
@@ -429,3 +429,6 @@ extern/lean/bin/lean: extern/lean/.unpacked patches/lean.patch
 	mkdir -p extern/lean/out/release
 	env CC=gcc CXX="g++" cmake -S extern/lean/src -B extern/lean/out/release -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 	make -C extern/lean/out/release -j$(PROCS) bin_lean
+
+out/bench/lean: extern/lean/bin/lean | out/bench
+	cp -f extern/lean/bin/lean out/bench/

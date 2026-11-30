@@ -161,8 +161,9 @@ if test "$use_packages" = "1"; then
 fi
 
 readonly luadir="$localdevdir/lua"
-readonly leandir="$localdevdir/lean"
-readonly leanmldir="$leandir/../mathlib"
+readonly leandir="$curdir"
+readonly leansrcdir="$localdevdir/lean"
+readonly leanmldir="$localdevdir/mathlib"
 readonly redis_dir="$curdir"
 readonly pdfdoc="$localdevdir/large.pdf" 
 readonly rocksdb_dir="$curdir"
@@ -315,11 +316,6 @@ function read_external_allocators_from_file { # file
 if test "$darwin" = "1"; then
   # remove tests that don't run on darwin
   tests_exclude="$tests_exclude $tests_exclude_macos"
-fi
-
-
-if [ ! -f "${localdevdir}/lean/bin/lean" ]; then  # only run lean if it is installed (for CI)
-  tests_exclude="$tests_exclude lean lean-mathlib"
 fi
 
 
@@ -574,7 +570,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
 #  outfile="/dev/null"
   case "$1" in
     mathlib|lean*)
-      make -C $leandir/out/release clean-olean > /dev/null;;
+      make -C $leansrcdir/out/release clean-olean > /dev/null;;
     lua)
       make -C $luadir clean > /dev/null;;
     spec-*)
@@ -785,16 +781,16 @@ function run_test {  # <test>
       run_test_cmd "lua" "make -j $procs"
       popd;;
     lean)
-      pushd "$leandir/library"
+      pushd "$leansrcdir/library"
       if test $procs -gt 8; then # more than 8 makes it slower
-        run_test_cmd "leanN" "../bin/lean --make -j 8"
+        run_test_cmd "leanN" "$leandir/lean --make -j 8"
       else
-        run_test_cmd "leanN" "../bin/lean --make -j $procs"
+        run_test_cmd "leanN" "$leandir/lean --make -j $procs"
       fi
       popd;;
     lean-mathlib)
       pushd "$leanmldir"
-      run_test_cmd "mathlib" "$leandir/bin/leanpkg build"
+      run_test_cmd "mathlib" "PATH=$leandir:$PATH LEAN_PATH=$leansrcdir/library:$leansrcdir/leanpkg $leandir/lean --run $leansrcdir/leanpkg/leanpkg/main.lean build"
       popd;;
     linux)
       builddir="/tmp/linux_build"
