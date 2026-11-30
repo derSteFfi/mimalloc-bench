@@ -574,7 +574,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
 #  outfile="/dev/null"
   case "$1" in
     mathlib|lean*)
-      make -C $leandir/out/release clean-olean > /dev/null 2>&1;;
+      make -C $leandir/out/release clean-olean > /dev/null;;
     lua)
       make -C $luadir clean > /dev/null;;
     spec-*)
