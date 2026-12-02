@@ -61,9 +61,45 @@ jobs:
           cache-from: type=gha,scope=env_${{ inputs.platform }}
           cache-to: type=gha,mode=max,scope=env_${{ inputs.platform }}
 
-  build-and-benchmark-allocator:
+  build-benchmarks:
     runs-on: ubuntu-latest
     needs: build-env-image
+    name: Benchmarks
+    container:
+      image: ${{ needs.build-env-image.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ github.token }}
+      options: --privileged
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Cache downloaded archives
+        id: archives
+        uses: actions/cache@v6
+        with:
+          path: archives
+          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
+          restore-keys: |
+            archives-
+
+      - name: Cache the benchmark build state
+        id: benchbuild
+        uses: actions/cache@v6
+        with:
+          path: out/bench
+          key: benchbuild-${{ inputs.platform }}-${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'patches/**', 'Dockerfile') }}
+          restore-keys: |
+            benchbuild-${{ inputs.platform }}-
+
+      - name: Build the benchmarks
+        if: steps.benchbuild.outputs.cache-hit != 'true'
+        run: make benchmarks_all
+
+  build-and-benchmark-allocator:
+    runs-on: ubuntu-latest
+    needs: [build-env-image, build-benchmarks]
     strategy:
       matrix:
         allocator: [ff, fg, gd, hd, hm, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, pa, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
@@ -120,35 +156,26 @@ jobs:
       - name: Raise vm.max_map_count for the benchmarks
         run: echo 1048576 > /proc/sys/vm/max_map_count
 
-      - name: Cache downloaded archives
+      - name: Restore downloaded archives
         id: archives
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: archives
           key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
           restore-keys: |
             archives-
 
-      - name: Download archives
-        if: steps.archives.outputs.cache-hit != 'true'
-        run: make clean-archives download-archives
-
-      # ci: benchmark build state; make rebuilds whatever a partial restore is missing
-      - name: Cache the benchmark build state
+      - name: Restore the benchmark build state
         id: benchbuild
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
-          path: |
-            out/bench
-            out/allocs
-            extern
-          key: benchbuild-${{ inputs.platform }}-${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'Dockerfile') }}
+          path: out/bench
+          key: benchbuild-${{ inputs.platform }}-${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'patches/**', 'Dockerfile') }}
           restore-keys: |
             benchbuild-${{ inputs.platform }}-
 
-      - name: Build the benchmarks
-        if: steps.benchbuild.outputs.cache-hit != 'true'
-        run: make benchmarks_all
+      - name: Unpack the workload trees
+        run: make extern/lean/library/init/version.lean extern/lua/.unpacked extern/linux/.unpacked extern/large.pdf
 
       - name: Build allocator and run benchmarks
         run: |

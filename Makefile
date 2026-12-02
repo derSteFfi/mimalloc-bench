@@ -423,11 +423,14 @@ out/bench/db_bench out/bench/librocksdb.so.11.1 &: extern/rocksdb/.unpacked patc
 
 # lean: cmake; the build stays in the tree (its bin/ is the freshness unit).
 # The patch step tolerates an already-patched tree (see rocksdb).
-extern/lean/bin/lean: extern/lean/.unpacked patches/lean.patch
+lean_CMAKE_FLAGS = -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+
+extern/lean/library/init/version.lean: extern/lean/.unpacked patches/lean.patch
 	patch -d extern/lean -p1 -N -r- < patches/lean.patch || \
 	  patch -d extern/lean -p1 -r- -R --dry-run < patches/lean.patch >/dev/null 2>&1
-	mkdir -p extern/lean/out/release
-	env CC=gcc CXX="g++" cmake -S extern/lean/src -B extern/lean/out/release -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+	env CC=gcc CXX="g++" cmake -S extern/lean/src -B extern/lean/out/release $(lean_CMAKE_FLAGS)
+
+extern/lean/bin/lean: extern/lean/library/init/version.lean
 	make -C extern/lean/out/release -j$(PROCS) bin_lean
 
 out/bench/lean: extern/lean/bin/lean | out/bench
