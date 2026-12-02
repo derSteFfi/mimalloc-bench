@@ -172,7 +172,7 @@ jobs:
             benchbuild-${{ inputs.platform }}-
 
       - name: Unpack the workload trees
-        run: make extern/lean/library/init/version.lean extern/lua/.unpacked extern/linux/.unpacked extern/large.pdf
+        run: make extern/lean/library/init/version.lean extern/lua/.unpacked extern/linux/.unpacked
 
       - name: Build allocator and run benchmarks
         run: |

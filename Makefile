@@ -27,7 +27,7 @@ endif
 
 BENCHMARKS_EXTERN=lean linux lua mathlib redis rocksdb
 ALLOCS = dh ff fg gd hd hm iso je kp lf lp lt mesh mi mi2 mi3 mng nomesh rmalloc rp s sc scudo sg sm sn tbb tc tcg yal
-PDFDOC=extern/large.pdf
+PDFDOC=out/bench/large.pdf
 
 ########################################################################
 # Environment flags for the individual make processes, may just be the  #
@@ -65,7 +65,7 @@ benchmarks: bench/CMakeLists.txt bench/shbench/sh6bench-new.c bench/shbench/sh8b
 
 PDF_URL=https://raw.githubusercontent.com/geekaaron/Resources/master/resources/Writing_a_Simple_Operating_System--from_Scratch.pdf
 $(PDFDOC):
-	mkdir -p extern
+	mkdir -p $(@D)
 	wget --no-verbose -O $(PDFDOC).part $(PDF_URL) && mv -f $(PDFDOC).part $(PDFDOC) || { rm -f $(PDFDOC).part; false; }
 
 bench/shbench/sh6bench-new.c: bench/shbench/sh6bench.patch bench/shbench/sh6bench.c

@@ -152,7 +152,7 @@ readonly leandir="$curdir"
 readonly leansrcdir="$localdevdir/lean"
 readonly leanmldir="$localdevdir/mathlib"
 readonly redis_dir="$curdir"
-readonly pdfdoc="$localdevdir/large.pdf" 
+readonly pdfdoc="$curdir/large.pdf"
 readonly rocksdb_dir="$curdir"
 readonly linux_dir="$localdevdir/linux"
 
