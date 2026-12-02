@@ -6,7 +6,7 @@
 # Allocators and tests
 # --------------------------------------------------------------------
 
-readonly alloc_all="sys dh ff fg gd hd hm hml iso je kp lf lp lt mi mi-dbg mi-sec mi2 mi2-dbg mi2-sec mi3 mi3-dbg mi3-sec mng mesh nomesh pa rmalloc rp s sc scudo sg sm sn sn-sec tbb tc tcg xmi xsmi xmi-dbg yal"
+readonly alloc_all="sys dh ff fg gd hd hm hml iso je kp lf lp lt mi mi-dbg mi-sec mi2 mi2-dbg mi2-sec mi3 mi3-dbg mi3-sec mng mesh nomesh pa rmalloc rp s sc scudo sg sm sn sn-sec tbb tc tcg yal"
 readonly alloc_secure="dh ff gd hm hml iso mi-sec mi2-sec mi3-sec mng pa scudo sg sn-sec sg"
 alloc_run=""           # allocators to run (expanded by command line options)
 alloc_libs="sys="      # mapping from allocator to its .so as "<allocator>=<sofile> ..."
@@ -132,18 +132,6 @@ alloc_lib_add "mi2-dbg" "$allocsdir/libmi2-dbg$extso"
 alloc_lib_add "mi3"     "$allocsdir/libmi3$extso"
 alloc_lib_add "mi3-sec" "$allocsdir/libmi3-sec$extso"
 alloc_lib_add "mi3-dbg" "$allocsdir/libmi3-dbg$extso"
-
-xmidir="$localdevdir/../../mi"
-if ! [ -d "$xmidir" ]; then
-  xmidir_ext="${xmidir}malloc"
-  if [ -d "$xmidir_ext" ]; then 
-    xmidir="$xmidir_ext";
-  fi
-fi
-
-alloc_lib_add "xmi"    "$xmidir/out/release/libmimalloc$extso"
-alloc_lib_add "xmi-sec"   "$xmidir/out/secure/libmimalloc-secure$extso"
-alloc_lib_add "xmi-dbg"   "$xmidir/out/debug/libmimalloc-debug$extso"
 
 if test "$use_packages" = "1"; then
   if test -f "/usr/lib/libtcmalloc$extso"; then
