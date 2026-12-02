@@ -19,7 +19,6 @@ mi3:     v3.7.0,             1ed67b5156a763441d2ec3c20221a7b3cd866129, https://g
 mi2:     v2.1.2,             43ce4bd7fd34bcc730c1c7471c99995597415488, https://github.com/microsoft/mimalloc
 mi:      v1.8.2,             b66e3214d8a104669c2ec05ae91ebc26a8f5ab78, https://github.com/microsoft/mimalloc
 mng:     2ed58817,           2ed58817cca5bc055974e5a0e43c280d106e696b, https://github.com/richfelker/mallocng-draft
-pa:      e6c10be6,           e6c10be65e0e916f4befb695779483a44e4a8439, https://github.com/1c3t3a/partition_alloc_builder
 redis:   6.2.7,              e6f67092f8d4d81761a60c46011d1ff1dc3c2628, https://github.com/redis/redis
 rmalloc: 3498679f,           3498679f5240c11a9d88b9aa4ef45e79ef5e6eaa, https://github.com/newell-romario/rmalloc
 rocksdb: 11.1.2,             3b446089141659fad25328c5ea3e7ed283df46e4, https://github.com/facebook/rocksdb

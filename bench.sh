@@ -6,8 +6,8 @@
 # Allocators and tests
 # --------------------------------------------------------------------
 
-readonly alloc_all="sys dh ff fg gd hd hm hml iso je kp lf lp lt mi mi-dbg mi-sec mi2 mi2-dbg mi2-sec mi3 mi3-dbg mi3-sec mng mesh nomesh pa rmalloc rp s sc scudo sg sm sn sn-sec tbb tc tcg yal"
-readonly alloc_secure="dh ff gd hm hml iso mi-sec mi2-sec mi3-sec mng pa scudo sg sn-sec sg"
+readonly alloc_all="sys dh ff fg gd hd hm hml iso je kp lf lp lt mi mi-dbg mi-sec mi2 mi2-dbg mi2-sec mi3 mi3-dbg mi3-sec mng mesh nomesh rmalloc rp s sc scudo sg sm sn sn-sec tbb tc tcg yal"
+readonly alloc_secure="dh ff gd hm hml iso mi-sec mi2-sec mi3-sec mng scudo sg sn-sec sg"
 alloc_run=""           # allocators to run (expanded by command line options)
 alloc_libs="sys="      # mapping from allocator to its .so as "<allocator>=<sofile> ..."
 
@@ -107,7 +107,6 @@ alloc_lib_add "lt"     "$allocsdir/liblt$extso"
 alloc_lib_add "mesh"   "$allocsdir/libmesh$extso"
 alloc_lib_add "mng"    "$allocsdir/libmng$extso"
 alloc_lib_add "nomesh" "$allocsdir/libnomesh$extso"
-alloc_lib_add "pa"     "$localdevdir/pa/partition_alloc_builder/out/Default/libpalib$extso"
 alloc_lib_add "kp"     "$allocsdir/libkp$extso"
 alloc_lib_add "rp"     "$allocsdir/librp$extso"
 alloc_lib_add "sc"     "$allocsdir/libsc$extso"
@@ -411,7 +410,6 @@ while : ; do
             echo "  mi3-sec                      use secure version of mimalloc3"
             echo "  mng                          use mallocng"
             echo "  nomesh                       use mesh with meshing disabled"
-            echo "  pa                           use PartitionAlloc"
             echo "  rp                           use rpmalloc"
             echo "  sc                           use scalloc"
             echo "  scudo                        use scudo"

@@ -102,16 +102,13 @@ jobs:
     needs: [build-env-image, build-benchmarks]
     strategy:
       matrix:
-        allocator: [ff, fg, gd, hd, hm, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, pa, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
+        allocator: [ff, fg, gd, hd, hm, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
         testsuite: [allt]
         # Used to provide a platform-specific predicate
         predicate: [true, false]
         exclude:
           # Always exclude build when predicate is false.
           - predicate: false
-
-          # Not currently working on any platform
-          - allocator: pa
 
           # Alpine Specific disables.
           # dh: glibc-specific
