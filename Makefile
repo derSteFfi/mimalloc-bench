@@ -133,6 +133,7 @@ gd_PATCH=gd.patch
 iso_PATCH=iso.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
+sm_PATCH=sm.patch
 tcg_PATCH=tcg.patch
 yal_PATCH=yal.patch
 
@@ -357,7 +358,7 @@ out/allocs/libscudo.$(EXTSO): extern/scudo/.unpacked | out/allocs
 	cp extern/scudo/compiler-rt/lib/scudo/standalone/libscudo.$(EXTSO) $@
 
 #sm: make, but a fix before
-out/allocs/libsm.$(EXTSO): extern/sm/.unpacked | out/allocs
+out/allocs/libsm.$(EXTSO): extern/sm/.patched | out/allocs
 	sed -i "s/-Werror//" extern/sm/Makefile.include
 	make -C extern/sm/release -j$(PROCS) ../release/lib/libsupermalloc.so
 	cp extern/sm/release/lib/libsupermalloc.$(EXTSO) $@
