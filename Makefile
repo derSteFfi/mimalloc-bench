@@ -134,6 +134,7 @@ iso_PATCH=iso.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
 tcg_PATCH=tcg.patch
+yal_PATCH=yal.patch
 
 dh_TAR_FLAG=--wildcards --exclude=*/docs --exclude=*/benchmarks --exclude=*/src/{exterminator,local,replicated}
 sm_TAR_FLAG=--wildcards --exclude=*/{.junk,benchmarks,coverage,debug,doc,other-mallocs,paper,short-talk,talk,tests,tools}
@@ -399,7 +400,7 @@ out/allocs/libs.$(EXTSO): extern/s/.unpacked | out/allocs
 	cp extern/s/target/release/libsmalloc_ffi.$(EXTSO) $@
 
 #yal: custom shell script
-out/allocs/libyal.$(EXTSO): extern/yal/.unpacked | out/allocs
+out/allocs/libyal.$(EXTSO): extern/yal/.patched | out/allocs
 	cd extern/yal && ./build.sh -V
 	cp extern/yal/yalloc.so $@
 
