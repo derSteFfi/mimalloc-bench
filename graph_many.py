@@ -20,7 +20,7 @@ except ImportError:
 if len(sys.argv) != 2:
     print('Usage: %s results.txt' % sys.argv[0])
     print('Where results.txt is the output of the benchmark script. I.e.')
-    print(' mimalloc-bench/out/bench/benchres.csv')
+    print(' mimalloc-bench/out/results/benchres.csv')
     print()
     print('The script is designed to visualise the results of running the main benchmark')
     print('script with multiple runs for each benchmark. For example running:')
