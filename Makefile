@@ -115,9 +115,10 @@ rocksdb: out/bench/db_bench out/bench/librocksdb.so.11.1
 # variant aliases (libraries installed by the rules below)
 hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg: %: out/allocs/lib%.$(EXTSO)
 
+.SECONDEXPANSION:
 # Default scheme: build the tree in extern with the unit's _ENV flags,
 # then install the library at the unit's _LIB location.
-out/allocs/lib%.$(EXTSO): extern/%/.unpacked | out/allocs
+out/allocs/lib%.$(EXTSO): extern/%/.$$(if $$($$*_PATCH),patched,unpacked) | out/allocs
 	make -C extern/$* $($*_ENV) -j$(PROCS)
 	cp extern/$*/$($*_LIB) $@
 
@@ -126,6 +127,12 @@ iso_LIB=build/libisoalloc.$(EXTSO)
 lf_LIB=liblite-malloc-shared.$(EXTSO)
 lt_LIB=gnu.make.lib/libltalloc.$(EXTSO)
 sg_LIB=libSlimGuard.so
+
+ff_PATCH=ff.patch
+gd_PATCH=gd.patch
+mesh_PATCH=mesh.patch
+mng_PATCH=mng.patch
+tcg_PATCH=tcg.patch
 
 dh_TAR_FLAG=--wildcards --exclude=*/docs --exclude=*/benchmarks --exclude=*/src/{exterminator,local,replicated}
 sm_TAR_FLAG=--wildcards --exclude=*/{.junk,benchmarks,coverage,debug,doc,other-mallocs,paper,short-talk,talk,tests,tools}
@@ -155,11 +162,15 @@ $(clones): archives/%.clone:
 
 download-archives: $(archives)
 
-.SECONDEXPANSION:
 extern/%/.unpacked: archives/%-$$(call label_of,$$*).tar.gz
 	mkdir -p $(@D)
 	tar -x --strip-components=1 --overwrite -f $< -C $(@D) $($*_TAR_FLAG)
 	echo "$($*_LABEL) $($*_VERSION)" > $@
+
+extern/%/.patched: extern/%/.unpacked patches/$$($$*_PATCH)
+	patch -d extern/$* -p1 -N -r- < patches/$($*_PATCH) || \
+	  patch -d extern/$* -p1 -r- -R --dry-run < patches/$($*_PATCH) >/dev/null 2>&1
+	echo "$($*_PATCH)" > $@
 
 clean-archives:
 	rm -f $(filter-out $(archives) $(clones),$(wildcard archives/*))
@@ -173,15 +184,13 @@ out/allocs/libdh.$(EXTSO): extern/dh/.unpacked | out/allocs
 	cmake --build extern/dh/build -j $(PROCS)
 	cp extern/dh/build/libdieharder.$(EXTSO) $@
 
-#ff: patch, then make
-out/allocs/libff.$(EXTSO): extern/ff/.unpacked | out/allocs
-	patch -d extern/ff -p1 -N -r- < patches/ff.patch
+#ff: make
+out/allocs/libff.$(EXTSO): extern/ff/.patched | out/allocs
 	make -C extern/ff $(ff_ENV) -j$(PROCS)
 	cp extern/ff/libffmallocnpmt.$(EXTSO) $@
 
-#gd: patch, and arc4 on arm
-out/allocs/libgd.$(EXTSO): extern/gd/.unpacked | out/allocs
-	patch -d extern/gd -p1 -N -r- < patches/gd.patch
+#gd: arc4 on arm
+out/allocs/libgd.$(EXTSO): extern/gd/.patched | out/allocs
 ifeq ($(shell uname -m), aarch64)
 	sed -i_orig 's/getentropy(/_getentropy(/g' extern/gd/rng/arc4random.{c,h}
 endif
@@ -277,8 +286,7 @@ out/allocs/libmi3-dbg.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cp extern/mi3/out/debug/libmimalloc-debug.$(EXTSO) $@
 
 #mesh: cmake, out of tree
-out/allocs/libmesh.$(EXTSO): extern/mesh/.unpacked | out/allocs
-	patch -d extern/mesh -p1 -N -r- < patches/mesh.patch
+out/allocs/libmesh.$(EXTSO): extern/mesh/.patched | out/allocs
 	cmake -S extern/mesh -B extern/mesh/out
 	# single job: https://github.com/plasma-umass/Mesh/issues/96
 	cmake --build extern/mesh/out -j1
@@ -294,9 +302,8 @@ out/allocs/libnomesh.$(EXTSO): archives/mesh-$(mesh_LABEL).tar.gz | out/allocs
 	cmake --build extern/nomesh/out -j1
 	cp extern/nomesh/build/lib/libmesh.$(EXTSO) $@
 
-#mng: make, with a patch
-out/allocs/libmng.$(EXTSO): extern/mng/.unpacked | out/allocs
-	patch -d extern/mng -p1 -N -r- < patches/mng.patch
+#mng: make
+out/allocs/libmng.$(EXTSO): extern/mng/.patched | out/allocs
 	make -C extern/mng $(mng_ENV) -j$(PROCS)
 	cp extern/mng/libmallocng.$(EXTSO) $@
 
@@ -381,8 +388,7 @@ out/allocs/libtc.$(EXTSO): extern/tc/Makefile | out/allocs
 	cp extern/tc/.libs/libtcmalloc_minimal.$(EXTSO) $@
 
 #tcg: bazel
-out/allocs/libtcg.$(EXTSO): extern/tcg/.unpacked | out/allocs
-	patch -d extern/tcg -p1 -N -r- < patches/tcg.patch
+out/allocs/libtcg.$(EXTSO): extern/tcg/.patched | out/allocs
 	cd extern/tcg && bazel build -c opt tcmalloc //tcmalloc:libtcmalloc.so
 	cp extern/tcg/bazel-bin/tcmalloc/libtcmalloc.$(EXTSO) $@
 
