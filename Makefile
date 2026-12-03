@@ -49,7 +49,7 @@ endif
 
 all: allocs benchmarks_all
 allocs: $(ALLOCS)
-benchmarks_all: benchmarks $(BENCHMARKS_EXTERN)
+benchmarks_all: benchmarks lean redis rocksdb
 
 # TODO: Mac seems to report 'arm64' here
 ifeq ($(shell uname -m), aarch64)
