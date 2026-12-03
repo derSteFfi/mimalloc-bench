@@ -130,6 +130,7 @@ sg_LIB=libSlimGuard.so
 
 ff_PATCH=ff.patch
 gd_PATCH=gd.patch
+iso_PATCH=iso.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
 tcg_PATCH=tcg.patch

@@ -1,0 +1,105 @@
+diff -ruN a/src/malloc_hook.c b/src/malloc_hook.c
+--- a/src/malloc_hook.c	2026-12-03 05:50:58.529805617 +0000
++++ b/src/malloc_hook.c	2026-12-03 05:51:11.262319330 +0000
+@@ -21,31 +21,63 @@
+  */
+ #if MALLOC_HOOK
+ 
+-/* malloc/free/calloc/realloc and their __libc_ variants are
+- * direct linker aliases for the iso_ equivalents on GCC >= 9
+- * and Clang >= 10 (see iso_alloc_hook.h). This propagates all
+- * function attributes (malloc, alloc_size, nothrow, etc.) from
+- * the iso_ symbol to the exported symbol via copy(fun), and
+- * eliminates the wrapper call entirely.
+- *
+- * Functions with differing signatures or custom logic (posix_memalign,
+- * aligned_alloc, memalign, malloc_size, malloc_good_size) remain
+- * as wrapper functions. */
++/* malloc/free/calloc/realloc/reallocarray and their __libc_ variants
++ * need custom logic, so they stay wrapper functions: ISO C lets a zero
++ * size be a real request, and malloc(0) or realloc(NULL, 0) must return
++ * a unique non-NULL pointer, not NULL or the shared zero page, or
++ * callers like the kernel build's gnulib tools read it as
++ * out-of-memory. free keeps its direct alias; posix_memalign and
++ * friends keep their own wrappers and already honor zero sizes. */
+ 
+-EXTERNAL_API void *__libc_malloc(size_t s) ISO_FORWARD1(iso_alloc, s)
+-EXTERNAL_API void *malloc(size_t s) ISO_FORWARD1(iso_alloc, s)
++EXTERNAL_API void *__libc_malloc(size_t s) {
++    return iso_alloc(s ? s : 1);
++}
++
++EXTERNAL_API void *malloc(size_t s) {
++    return iso_alloc(s ? s : 1);
++}
+ 
+ EXTERNAL_API void __libc_free(void *p) ISO_FORWARD0(iso_free, p)
+ EXTERNAL_API void free(void *p) ISO_FORWARD0(iso_free, p)
+ 
+-EXTERNAL_API void *__libc_calloc(size_t n, size_t s) ISO_FORWARD2(iso_calloc, n, s)
+-EXTERNAL_API void *calloc(size_t n, size_t s) ISO_FORWARD2(iso_calloc, n, s)
++EXTERNAL_API void *__libc_calloc(size_t n, size_t s) {
++    return iso_calloc(n ? n : 1, s ? s : 1);
++}
+ 
+-EXTERNAL_API void *__libc_realloc(void *p, size_t s) ISO_FORWARD2(iso_realloc, p, s)
+-EXTERNAL_API void *realloc(void *p, size_t s) ISO_FORWARD2(iso_realloc, p, s)
++EXTERNAL_API void *calloc(size_t n, size_t s) {
++    return iso_calloc(n ? n : 1, s ? s : 1);
++}
+ 
+-EXTERNAL_API void *__libc_reallocarray(void *p, size_t n, size_t s) ISO_FORWARD3(iso_reallocarray, p, n, s)
+-EXTERNAL_API void *reallocarray(void *p, size_t n, size_t s) ISO_FORWARD3(iso_reallocarray, p, n, s)
++EXTERNAL_API void *__libc_realloc(void *p, size_t s) {
++    if(p == NULL) {
++        return iso_alloc(s ? s : 1);
++    }
++
++    if(s == 0) {
++        iso_free(p);
++        return NULL;
++    }
++
++    return iso_realloc(p, s);
++}
++
++EXTERNAL_API void *realloc(void *p, size_t s) {
++    return __libc_realloc(p, s);
++}
++
++EXTERNAL_API void *__libc_reallocarray(void *p, size_t n, size_t s) {
++    size_t total;
++
++    if(__builtin_mul_overflow(n, s, &total)) {
++        return NULL;
++    }
++
++    return __libc_realloc(p, total);
++}
++
++EXTERNAL_API void *reallocarray(void *p, size_t n, size_t s) {
++    return __libc_reallocarray(p, n, s);
++}
+ 
+ EXTERNAL_API int __posix_memalign(void **r, size_t a, size_t s) {
+     if(r == NULL) {
+@@ -106,16 +138,16 @@
+ #endif
+ 
+ static void *libc_malloc(size_t s, const void *caller) {
+-    return iso_alloc(s);
++    return iso_alloc(s ? s : 1);
+ }
+ static void *libc_realloc(void *ptr, size_t s, const void *caller) {
+-    return iso_realloc(ptr, s);
++    return __libc_realloc(ptr, s);
+ }
+ static void libc_free(void *ptr, const void *caller) {
+     iso_free(ptr);
+ }
+ static void *libc_memalign(size_t alignment, size_t s, const void *caller) {
+-    return iso_alloc(s);
++    return iso_alloc(s ? s : 1);
+ }
+ 
+ #if !__ANDROID__
