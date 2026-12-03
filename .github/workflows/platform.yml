@@ -75,12 +75,23 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v7
 
+      # ci: the cache post steps re-evaluate their key expressions - hash the
+      # tree once here, before the build mutates it, and pass plain strings
+      - name: Compute the cache keys
+        id: cachekey
+        env:
+          ARCHIVES: ${{ hashFiles('VERSIONS', 'Makefile') }}
+          BENCHBUILD: ${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'patches/**', 'Dockerfile') }}
+        run: |
+          echo "archives=$ARCHIVES" >> "$GITHUB_OUTPUT"
+          echo "benchbuild=$BENCHBUILD" >> "$GITHUB_OUTPUT"
+
       - name: Cache downloaded archives
         id: archives
         uses: actions/cache@v6
         with:
           path: archives
-          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
+          key: archives-${{ steps.cachekey.outputs.archives }}
           restore-keys: |
             archives-
 
@@ -89,7 +100,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: out/bench
-          key: benchbuild-${{ inputs.platform }}-${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'patches/**', 'Dockerfile') }}
+          key: benchbuild-${{ inputs.platform }}-${{ steps.cachekey.outputs.benchbuild }}
           restore-keys: |
             benchbuild-${{ inputs.platform }}-
 
