@@ -15,6 +15,13 @@ jobs:
       - name: Check out repository code
         uses: actions/checkout@v7
 
+      - name: Restore downloaded archives
+        uses: actions/cache/restore@v6
+        with:
+          path: archives
+          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
+          restore-keys: archives-
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
@@ -87,6 +94,19 @@ jobs:
       # large allocation, so they hit vm.max_map_count. Increase to make them pass.
       - name: Raise vm.max_map_count for the benchmarks
         run: sudo sysctl -w vm.max_map_count=1048576
+
+      - name: Cache downloaded archives
+        id: archives
+        uses: actions/cache@v6
+        with:
+          path: archives
+          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
+          restore-keys: |
+            archives-
+
+      - name: Download archives
+        if: steps.archives.outputs.cache-hit != 'true'
+        run: make clean-archives download-archives
 
       - name: Build allocator and run benchmarks in Docker
         id: docker_build
