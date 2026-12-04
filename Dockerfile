@@ -10,6 +10,8 @@ RUN apt-get install -y --no-install-recommends build-essential git gpg \
   pkg-config gawk util-linux bsdextrautils flex bison libelf-dev
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.87.0
 ENV PATH="/root/.cargo/bin:${PATH}"
+# ci: GHA overrides HOME in container steps - pin the rustup homes so cargo finds its toolchain
+ENV RUSTUP_HOME=/root/.rustup CARGO_HOME=/root/.cargo
 # Install bazel
 RUN apt-get install -y --no-install-recommends apt-transport-https curl gnupg
 RUN curl -fsSL https://releases.bazel.build/bazel-release.pub.gpg | gpg --dearmor > bazel.gpg
