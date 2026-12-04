@@ -156,7 +156,9 @@ clones := $(foreach project,lp scudo,archives/$(project)-$($(project)_LABEL).clo
 
 $(archives): archives/%.tar.gz:
 	mkdir -p $(@D)
-	wget --no-verbose -O $@.part $($(firstword $(subst -, ,$*))_URL)/archive/$($(firstword $(subst -, ,$*))_VERSION).tar.gz && mv -f $@.part $@ || { rm -f $@.part; false; }
+	wget --no-verbose -O $@.part $($(firstword $(subst -, ,$*))_URL)/archive/$($(firstword $(subst -, ,$*))_VERSION).tar.gz \
+		|| { sleep 30; wget --no-verbose -O $@.part $($(firstword $(subst -, ,$*))_URL)/archive/$($(firstword $(subst -, ,$*))_VERSION).tar.gz; }
+	mv -f $@.part $@ || { rm -f $@.part; false; }
 
 $(clones): archives/%.clone:
 	mkdir -p $(@D)
