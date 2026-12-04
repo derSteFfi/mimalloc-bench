@@ -23,6 +23,8 @@ RUN dnf -y --quiet --nodocs install gcc-c++ clang lld llvm-devel unzip \
   dos2unix bc gmp-devel wget gawk cmake python3 ruby ninja-build libtool \
   autoconf git patch time sed ghostscript libatomic libstdc++ libstdc++-static which \
   gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel
+# ci: the base zstd CLI is older than the system libzstd and refuses to run, breaking actions/cache; gzip fallback suffices
+RUN dnf -y --quiet remove zstd || true
 # Install bazel (official release binary, pinned)
 RUN wget -q -O /usr/bin/bazel https://github.com/bazelbuild/bazel/releases/download/8.8.0/bazel-8.8.0-linux-x86_64 \
   && chmod +x /usr/bin/bazel
@@ -34,5 +36,5 @@ RUN apk add --no-cache bash
 RUN apk add -q clang lld unzip dos2unix bc gmp-dev wget cmake python3 ruby \
   automake gawk samurai libtool git build-base linux-headers autoconf \
   util-linux sed ghostscript libatomic gflags-dev readline-dev snappy-dev cargo \
-  flex bison elfutils-dev
+  flex bison elfutils-dev tar zstd
 RUN apk add -q bazel@testing
