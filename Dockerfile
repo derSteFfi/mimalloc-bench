@@ -8,6 +8,8 @@ RUN apt-get install -y --no-install-recommends build-essential git gpg \
   time curl automake libatomic1 libgflags-dev libsnappy-dev \
   zlib1g-dev libbz2-dev liblz4-dev libzstd-dev libreadline-dev \
   pkg-config gawk util-linux bsdextrautils flex bison libelf-dev
+# ci: GHA ships a path-attached AppArmor profile for /usr/bin/gs - run the copy instead
+RUN cp -L /usr/bin/gs /usr/local/bin/gs
 RUN curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain 1.87.0
 ENV PATH="/root/.cargo/bin:${PATH}"
 # ci: GHA overrides HOME in container steps - pin the rustup homes so cargo finds its toolchain
@@ -25,6 +27,8 @@ RUN dnf -y --quiet --nodocs install gcc-c++ clang lld llvm-devel unzip \
   dos2unix bc gmp-devel wget gawk cmake python3 ruby ninja-build libtool \
   autoconf git patch time sed ghostscript libatomic libstdc++ libstdc++-static which \
   gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel
+# ci: GHA ships a path-attached AppArmor profile for /usr/bin/gs - run the copy instead
+RUN cp -L /usr/bin/gs /usr/local/bin/gs
 # ci: the base zstd CLI is older than the system libzstd and refuses to run, breaking actions/cache; gzip fallback suffices
 RUN dnf -y --quiet remove zstd || true
 # Install bazel (official release binary, pinned)
@@ -39,4 +43,6 @@ RUN apk add -q clang lld unzip dos2unix bc gmp-dev wget cmake python3 ruby \
   automake gawk samurai libtool git build-base linux-headers autoconf \
   util-linux sed ghostscript libatomic gflags-dev readline-dev snappy-dev cargo \
   flex bison elfutils-dev tar zstd
+# ci: GHA ships a path-attached AppArmor profile for /usr/bin/gs - run the copy instead
+RUN cp -L /usr/bin/gs /usr/local/bin/gs
 RUN apk add -q bazel@testing
