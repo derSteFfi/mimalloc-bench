@@ -130,6 +130,7 @@ sg_LIB=libSlimGuard.so
 
 ff_PATCH=ff.patch
 gd_PATCH=gd.patch
+hm_PATCH=hm.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
 sm_PATCH=sm.patch
@@ -210,11 +211,11 @@ out/allocs/libhd.$(EXTSO): extern/hd/.unpacked | out/allocs
 #hm/hml (hm light): built from the same source, differently configured
 hm_ENV=CONFIG_NATIVE=true CONFIG_WERROR=false VARIANT=default
 hml_ENV=CONFIG_NATIVE=true CONFIG_WERROR=false VARIANT=light
-out/allocs/libhm.$(EXTSO): extern/hm/.unpacked | out/allocs
+out/allocs/libhm.$(EXTSO): extern/hm/.patched | out/allocs
 	make -C extern/hm $(hm_ENV) -j$(PROCS)
 	cp extern/hm/out/libhardened_malloc.$(EXTSO) $@
 
-out/allocs/libhml.$(EXTSO): extern/hm/.unpacked | out/allocs
+out/allocs/libhml.$(EXTSO): extern/hm/.patched | out/allocs
 	make -C extern/hm $(hml_ENV) -j$(PROCS)
 	cp extern/hm/out-light/libhardened_malloc-light.$(EXTSO) $@
 

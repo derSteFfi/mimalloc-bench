@@ -1,0 +1,21 @@
+diff --git a/new.cc b/new.cc
+--- a/new.cc
++++ b/new.cc
+@@ -23,7 +23,7 @@
+     } while (ptr == nullptr);
+ 
+     if (ptr == nullptr && !nothrow) {
+-        std::__throw_bad_alloc();
++        throw std::bad_alloc();
+     }
+     return ptr;
+ }
+@@ -95,7 +95,7 @@
+     } while (ptr == nullptr);
+ 
+     if (ptr == nullptr && !nothrow) {
+-        std::__throw_bad_alloc();
++        throw std::bad_alloc();
+     }
+     return ptr;
+ }
