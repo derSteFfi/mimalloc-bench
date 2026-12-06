@@ -25,7 +25,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: archives
-          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}
+          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}-${{ github.run_number }}
           restore-keys: archives-
 
       # ci: -k + one retry (make re-fetches only missing); a dead pin plants the partial set
