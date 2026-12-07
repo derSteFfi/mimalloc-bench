@@ -95,6 +95,15 @@ jobs:
           restore-keys: |
             archives-
 
+      # ci: the host-side seed saved with zstd, the containers save with gzip -
+      # different cache versions, so the allocator jobs never read the seed's
+      # set and re-fetched the kernel tarball in every job; download here
+      - name: Download missing archives
+        if: steps.archives.outputs.cache-hit != 'true'
+        run: |
+          make -k clean-archives download-archives || \
+            make -k clean-archives download-archives || true
+
       - name: Cache the benchmark build state
         id: benchbuild
         uses: actions/cache@v6
