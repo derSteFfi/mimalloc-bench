@@ -80,7 +80,7 @@ jobs:
       - name: Compute the cache keys
         id: cachekey
         env:
-          ARCHIVES: ${{ hashFiles('VERSIONS', 'Makefile') }}
+          ARCHIVES: ${{ hashFiles('VERSIONS') }}
           BENCHBUILD: ${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'patches/**', 'Dockerfile') }}
         run: |
           echo "archives=$ARCHIVES" >> "$GITHUB_OUTPUT"
@@ -91,7 +91,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: archives
-          key: archives-${{ steps.cachekey.outputs.archives }}-${{ github.run_number }}
+          key: archives-${{ steps.cachekey.outputs.archives }}
           restore-keys: |
             archives-
 
@@ -100,9 +100,7 @@ jobs:
       # set and re-fetched the kernel tarball in every job; download here
       - name: Download missing archives
         if: steps.archives.outputs.cache-hit != 'true'
-        run: |
-          make -k clean-archives download-archives || \
-            make -k clean-archives download-archives || true
+        run: make clean-archives download-archives
 
       - name: Cache the benchmark build state
         id: benchbuild
@@ -178,7 +176,7 @@ jobs:
         uses: actions/cache@v6
         with:
           path: archives
-          key: archives-${{ hashFiles('VERSIONS', 'Makefile') }}-${{ github.run_number }}
+          key: archives-${{ hashFiles('VERSIONS') }}
           restore-keys: |
             archives-
 
