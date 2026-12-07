@@ -26,7 +26,7 @@ FROM fedora:44 AS fedora
 RUN dnf -y --quiet --nodocs install gcc-c++ clang lld llvm-devel unzip \
   dos2unix bc gmp-devel wget gawk cmake python3 ruby ninja-build libtool \
   autoconf git patch time sed ghostscript libatomic libstdc++ libstdc++-static which \
-  gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel
+  gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel procps-ng
 # ci: GHA ships a path-attached AppArmor profile for /usr/bin/gs - run the copy instead
 RUN cp -L /usr/bin/gs /usr/local/bin/gs
 # ci: the base zstd CLI is older than the system libzstd and refuses to run, breaking actions/cache; gzip fallback suffices
