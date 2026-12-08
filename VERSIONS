@@ -4,7 +4,7 @@ fg:      bfdf6d9a,           bfdf6d9a5b25c3f8f974c6a2ac7bb286e5c2b296, https://g
 gd:      9e85978a,           9e85978aa2e883010cb5d0c4ae1ae7fe7b8fbe6c, https://github.com/UTSASRG/Guarder
 hd:      cbcf5f09,           cbcf5f094811cfa05efa2a514884587b928ef491, https://github.com/emeryberger/Hoard
 hm:      11,                 995ce07d4559460b1060991ada7bca1482e4271b, https://github.com/GrapheneOS/hardened_malloc
-iso:     1.2.5,              2670d5f5e41220e126569e78cb4e3e0379d6cb08, https://github.com/struct/isoalloc
+iso:     1.2.9,              835af387dd3404afd7589a7a41547c2a5df3189d, https://github.com/struct/isoalloc
 je:      5.4.0,              7a34f18502e7b222724097cdcd499b437d189acc, https://github.com/jemalloc/jemalloc
 kp:      v1.1.0,             a26213ab68daa09ed3ab94070e96b0eda7008e85, https://github.com/northriv/kamepoolalloc
 lean:    21d264a6,           21d264a66d53b0a910178ae7d9529cb5886a39b6, https://github.com/leanprover-community/lean
