@@ -131,8 +131,10 @@ sg_LIB=libSlimGuard.so
 ff_PATCH=ff.patch
 gd_PATCH=gd.patch
 hm_PATCH=hm.patch
+lean_PATCH=lean.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
+rocksdb_PATCH=rocksdb.patch
 sm_PATCH=sm.patch
 tcg_PATCH=tcg.patch
 yal_PATCH=yal.patch
@@ -423,21 +425,14 @@ out/bench/redis-server out/bench/redis-cli out/bench/redis-benchmark &: extern/r
 # rocksdb: musl defines neither _POSIX_C_SOURCE nor _XOPEN_SOURCE by default,
 # which makes rocksdb allocate its cache shards with plain malloc.
 # db_bench is built shared (RUNPATH $ORIGIN) and needs its SONAME beside it.
-# The patch step tolerates an already-patched tree (warm collect): -N skips
-# applied hunks but exits 1, so failure falls back to a reverse-dry-run probe.
-out/bench/db_bench out/bench/librocksdb.so.11.1 &: extern/rocksdb/.unpacked patches/rocksdb_cacheline_alloc.patch | out/bench
-	patch -d extern/rocksdb -p1 -N -r- < patches/rocksdb_cacheline_alloc.patch || \
-	  patch -d extern/rocksdb -p1 -r- -R --dry-run < patches/rocksdb_cacheline_alloc.patch >/dev/null 2>&1
+out/bench/db_bench out/bench/librocksdb.so.11.1 &: extern/rocksdb/.patched | out/bench
 	make -C extern/rocksdb $(rocksdb_ENV) -j$(PROCS)
 	cp -f extern/rocksdb/db_bench extern/rocksdb/librocksdb.so.11.1 out/bench/
 
 # lean: cmake; the build stays in the tree (its bin/ is the freshness unit).
-# The patch step tolerates an already-patched tree (see rocksdb).
 lean_CMAKE_FLAGS = -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
-extern/lean/library/init/version.lean: extern/lean/.unpacked patches/lean.patch
-	patch -d extern/lean -p1 -N -r- < patches/lean.patch || \
-	  patch -d extern/lean -p1 -r- -R --dry-run < patches/lean.patch >/dev/null 2>&1
+extern/lean/library/init/version.lean: extern/lean/.patched
 	env CC=gcc CXX="g++" cmake -S extern/lean/src -B extern/lean/out/release $(lean_CMAKE_FLAGS)
 
 extern/lean/bin/lean: extern/lean/library/init/version.lean
