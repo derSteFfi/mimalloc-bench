@@ -106,7 +106,9 @@ jobs:
         id: benchbuild
         uses: actions/cache@v6
         with:
-          path: out/bench
+          path: |
+            out/allocs
+            out/bench
           key: benchbuild-${{ inputs.platform }}-${{ steps.cachekey.outputs.benchbuild }}
           restore-keys: |
             benchbuild-${{ inputs.platform }}-
@@ -114,6 +116,12 @@ jobs:
       - name: Build the benchmarks
         if: steps.benchbuild.outputs.cache-hit != 'true'
         run: make benchmarks_all
+
+      # -k for allocators that fail to build on the current platform, they fail later
+      - name: Build the allocators
+        if: steps.benchbuild.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: make -k allocs
 
   build-and-benchmark-allocator:
     runs-on: ubuntu-latest
@@ -171,29 +179,21 @@ jobs:
       - name: Raise vm.max_map_count for the benchmarks
         run: echo 1048576 > /proc/sys/vm/max_map_count
 
-      - name: Cache downloaded archives
-        id: archives
-        uses: actions/cache@v6
-        with:
-          path: archives
-          key: archives-${{ hashFiles('VERSIONS') }}
-          restore-keys: |
-            archives-
-
       - name: Restore the benchmark build state
         id: benchbuild
         uses: actions/cache/restore@v6
         with:
-          path: out/bench
+          path: |
+            out/allocs
+            out/bench
           key: benchbuild-${{ inputs.platform }}-${{ hashFiles('Makefile', 'VERSIONS', 'bench/**', 'patches/**', 'Dockerfile') }}
           restore-keys: |
             benchbuild-${{ inputs.platform }}-
 
-      - name: Unpack the workload trees
-        run: make extern/lean/library/init/version.lean extern/lua/.unpacked extern/linux/.unpacked
+      - name: Check the allocator library is cached
+        run: test -f out/allocs/lib${{ matrix.allocator }}.so || { echo "missing from the benchbuild cache - out/allocs/lib${{ matrix.allocator }}.so"; exit 1; }
 
-      - name: Build allocator and run benchmarks
+      - name: Run the benchmarks
         run: |
-          make ${{ matrix.allocator }}
           cd out/bench
           ../../bench.sh ${{ matrix.allocator }} ${{ ('lt' == matrix.allocator && 'cfrac espresso barnes larson-sized rptest gs lua') || (contains('lf,gd', matrix.allocator) && 'cfrac espresso barnes larson-sized mstress rptest gs lua') || ('fg' == matrix.allocator && 'cfrac espresso barnes gs lua') || ('ff' == matrix.allocator && 'allt no-sh8bench no-xmalloc-test') || 'allt' }} -r=1

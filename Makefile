@@ -49,7 +49,7 @@ endif
 
 all: allocs benchmarks_all
 allocs: $(ALLOCS)
-benchmarks_all: benchmarks lean redis rocksdb
+benchmarks_all: benchmarks lean redis rocksdb out/bench/lean-src out/bench/lua-src out/bench/linux-src
 
 # TODO: Mac seems to report 'arm64' here
 ifeq ($(shell uname -m), aarch64)
@@ -210,8 +210,15 @@ out/allocs/libhd.$(EXTSO): extern/hd/.unpacked | out/allocs
 	cp extern/hd/build/libhoard.$(EXTSO) $@
 
 #hm/hml (hm light): built from the same source, differently configured
+#ci: native code dies on a CPU other than the builder's - the cache moves the lib across machines
+ifeq ($(CI),)
 hm_ENV=CONFIG_NATIVE=true CONFIG_WERROR=false VARIANT=default
 hml_ENV=CONFIG_NATIVE=true CONFIG_WERROR=false VARIANT=light
+else
+hm_ENV=CONFIG_NATIVE=false CONFIG_WERROR=false VARIANT=default
+hml_ENV=CONFIG_NATIVE=false CONFIG_WERROR=false VARIANT=light
+endif
+.PHONY: out/allocs/libhm.$(EXTSO) out/allocs/libhml.$(EXTSO)
 out/allocs/libhm.$(EXTSO): extern/hm/.patched | out/allocs
 	make -C extern/hm $(hm_ENV) -j$(PROCS)
 	cp extern/hm/out/libhardened_malloc.$(EXTSO) $@
@@ -380,6 +387,7 @@ out/allocs/libtbb.$(EXTSO): extern/tbb/.unpacked | out/allocs
 	cd extern/tbb && cmake -DCMAKE_BUILD_TYPE=Release -DTBB_BUILD=OFF -DTBB_TEST=OFF -DTBB_OUTPUT_DIR_BASE=bench -DCMAKE_POLICY_VERSION_MINIMUM=3.5 .
 	make -C extern/tbb -j$(PROCS)
 	cp extern/tbb/bench_release/libtbbmalloc.$(EXTSO) out/allocs/libtbbmalloc.$(EXTSO)
+	cp extern/tbb/bench_release/libtbbmalloc.$(EXTSO).2 out/allocs/
 	cp extern/tbb/bench_release/libtbbmalloc_proxy.$(EXTSO) out/allocs/libtbb.$(EXTSO)
 
 #tc: autogen+configure
@@ -408,12 +416,6 @@ out/allocs/libyal.$(EXTSO): extern/yal/.patched | out/allocs
 	cd extern/yal && ./build.sh -V
 	cp extern/yal/yalloc.so $@
 
-########################################################################
-# BENCHMARKS: redis, rocksdb and lean's binaries are collected into    #
-# out/bench; lean's workload (the library sources its run compiles)    #
-# and leanpkg's sources stay working state in the tree; lua, linux     #
-# and mathlib are fetch-only - building them IS the benchmark.         #
-########################################################################
 out/bench:
 	mkdir -p $@
 
@@ -440,3 +442,18 @@ extern/lean/bin/lean: extern/lean/library/init/version.lean
 
 out/bench/lean: extern/lean/bin/lean | out/bench
 	cp -f extern/lean/bin/lean out/bench/
+
+# lean: copied from the built tree - version.lean and out/release are build products the run needs
+out/bench/lean-src: out/bench/lean | out/bench
+	rm -rf $@
+	cp -a extern/lean $@
+
+out/bench/lua-src: archives/lua-$(lua_LABEL).tar.gz | out/bench
+	rm -rf $@
+	mkdir -p $@
+	tar -x --strip-components=1 --overwrite -f $< -C $@
+
+out/bench/linux-src: archives/linux-$(linux_LABEL).tar.gz | out/bench
+	rm -rf $@
+	mkdir -p $@
+	tar -x --strip-components=1 --overwrite -f $< -C $@

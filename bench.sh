@@ -68,14 +68,7 @@ if ! test -f ../../bench.sh; then
   echo "error: you must run this script from the 'out/bench' directory!"
   exit 1
 fi
-if ! test -d ../../extern; then
-  echo "error: you must first run `./build-build/bench.sh` (in `../..`) to install benchmarks and allocators."
-  exit 1
-fi
-
-pushd "../../extern" > /dev/null # up from `mimalloc-bench/out/bench`
-readonly localdevdir=`pwd`
-popd > /dev/null
+readonly localdevdir='../../extern'
 pushd "../../bench" > /dev/null
 readonly benchdir=`pwd`
 popd > /dev/null
@@ -147,16 +140,16 @@ if test "$use_packages" = "1"; then
   fi
 fi
 
-readonly luadir="$localdevdir/lua"
+readonly luadir="$curdir/lua-src"
 readonly leandir="$curdir"
-readonly leansrcdir="$localdevdir/lean"
+readonly leansrcdir="$curdir/lean-src"
 readonly leanmldir="$localdevdir/mathlib"
 readonly redis_dir="$curdir"
 readonly pdfdoc="$curdir/large.pdf"
 readonly rocksdb_dir="$curdir"
-readonly linux_dir="$localdevdir/linux"
+readonly linux_dir="$curdir/linux-src"
 
-readonly spec_dir="$localdevdir/../../spec2017"
+readonly spec_dir="$curdir/../../spec2017"
 readonly spec_base="base"
 readonly spec_bench="refspeed"
 readonly spec_config="malloc-test-m64"
@@ -199,7 +192,7 @@ function alloc_is_installed { # <path> : path to .$extso-file
   if test -n "$darwin"; then
     return 0
   fi
-  err=$(LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
+  err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
   if [ "$?" -ne 0 ]; then
     echo "failed to LD_PRELOAD a selected allocator: $1"
     test -n "$err" && echo "$err"
