@@ -4,7 +4,7 @@ FROM ubuntu:24.04 AS ubuntu
 RUN apt-get update
 RUN apt-get install -y --no-install-recommends build-essential git gpg \
   g++ clang lld llvm-dev unzip dos2unix linuxinfo bc libgmp-dev wget \
-  cmake python3 ruby ninja-build libtool autoconf sed ghostscript \
+  cmake python3 python3-six ruby ninja-build libtool autoconf sed ghostscript \
   time curl automake libatomic1 libgflags-dev libsnappy-dev \
   zlib1g-dev libbz2-dev liblz4-dev libzstd-dev libreadline-dev \
   pkg-config gawk util-linux bsdextrautils flex bison libelf-dev
@@ -24,7 +24,7 @@ RUN ln -sf /usr/bin/bazel-8.8.0 /usr/bin/bazel
 
 FROM fedora:44 AS fedora
 RUN dnf -y --quiet --nodocs install gcc-c++ clang lld llvm-devel unzip \
-  dos2unix bc gmp-devel wget gawk cmake python3 ruby ninja-build libtool \
+  dos2unix bc gmp-devel wget gawk cmake python3 python3-six ruby ninja-build libtool \
   autoconf git patch time sed ghostscript libatomic libstdc++ libstdc++-static which \
   gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel procps-ng
 # ci: GHA ships a path-attached AppArmor profile for /usr/bin/gs - run the copy instead
@@ -39,7 +39,7 @@ FROM alpine:3.24 AS alpine
 RUN echo "@testing http://nl.alpinelinux.org/alpine/edge/testing" >> /etc/apk/repositories
 RUN apk update
 RUN apk add --no-cache bash
-RUN apk add -q clang lld unzip dos2unix bc gmp-dev wget cmake python3 ruby \
+RUN apk add -q clang lld unzip dos2unix bc gmp-dev wget cmake python3 py3-six ruby \
   automake gawk samurai libtool git build-base linux-headers autoconf \
   util-linux sed ghostscript libatomic gflags-dev readline-dev snappy-dev cargo \
   flex bison elfutils-dev tar zstd
