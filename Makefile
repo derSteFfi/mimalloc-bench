@@ -129,6 +129,7 @@ lt_LIB=gnu.make.lib/libltalloc.$(EXTSO)
 sg_LIB=libSlimGuard.so
 
 ff_PATCH=ff.patch
+fg_PATCH=fg.patch
 gd_PATCH=gd.patch
 hm_PATCH=hm.patch
 lean_PATCH=lean.patch
