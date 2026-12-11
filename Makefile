@@ -252,6 +252,9 @@ extern/lp/.unpacked: archives/lp-$(lp_LABEL).clone
 	git -C $(@D) checkout --detach FETCH_HEAD
 	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/extra_cmake_options=""/extra_cmake_options="-D_GNU_SOURCE=1"/' build.sh
 	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/cmake --build $$build_dir --parallel/cmake --build $$build_dir --target pas_lib --parallel/' build.sh
+ifeq ($(shell uname -m), x86_64)
+	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/-DCMAKE_C_FLAGS=$$extra_cmake_options/-DCMAKE_C_FLAGS="$${extra_cmake_options} -mcx16"/' build.sh
+endif
 	echo "$(lp_LABEL) $(lp_VERSION)" > $@
 
 # mi,mi2,mi3: cmake, and 3 different variants
