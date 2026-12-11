@@ -137,9 +137,6 @@ jobs:
           - predicate: false
 
           # Alpine Specific disables.
-          # sm: ../src/supermalloc.h:10:31: error: expected initializer before '__THROW'
-          - allocator: sm
-            predicate: ${{ inputs.platform == 'alpine' }}
       fail-fast: false
     name: ${{ matrix.allocator }} - build and benchmark
     container:
