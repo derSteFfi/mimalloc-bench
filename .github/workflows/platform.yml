@@ -137,9 +137,6 @@ jobs:
           - predicate: false
 
           # Alpine Specific disables.
-          # gd: ?
-          - allocator: gd
-            predicate: ${{ inputs.platform == 'alpine' }}
           # lt: return type 'struct mallinfo' is incomplete
           - allocator: lt
             predicate: ${{ inputs.platform == 'alpine' }}

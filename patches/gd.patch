@@ -130,3 +130,45 @@ diff -ruN a/xthread.hh b/xthread.hh
  				releaseGlobalLock();
  		}
  		return joinretval;
+--- a/errmsg.hh
++++ b/errmsg.hh
+@@ -30,7 +30,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <stdio.h>
++#if defined(__GLIBC__)
+ #include <execinfo.h>
++#endif
+ #include "xdefines.hh"
+ #include "log.hh"
+ 
+@@ -39,7 +41,11 @@
+ 
+ void printCallStack(){
+   void* array[256];
++#if defined(__GLIBC__)
+   int frames = backtrace(array, 256);
++#else
++  int frames = 0;
++#endif
+ 
+   char main_exe[FILENAMELENGTH];
+   readlink("/proc/self/exe", main_exe, FILENAMELENGTH);
+--- a/rng/arc4random.h
++++ b/rng/arc4random.h
+@@ -43,6 +43,7 @@
+ #define _ARC4_ATFORK(f) pthread_atfork(NULL, NULL, (f))
+ #endif
+ 
++#if defined(__GLIBC__)
+ static inline int getentropy(void *buf, size_t buflen) {
+   int ret;
+   if (buflen > 256)
+@@ -58,6 +59,7 @@
+   errno = EIO;
+   return -1;
+ }
++#endif
+ 
+ static inline void
+ _getentropy_fail(void)
