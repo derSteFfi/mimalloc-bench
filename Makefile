@@ -133,6 +133,7 @@ fg_PATCH=fg.patch
 gd_PATCH=gd.patch
 hm_PATCH=hm.patch
 lean_PATCH=lean.patch
+lt_PATCH=lt.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
 rocksdb_PATCH=rocksdb.patch

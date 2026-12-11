@@ -137,9 +137,6 @@ jobs:
           - predicate: false
 
           # Alpine Specific disables.
-          # lt: return type 'struct mallinfo' is incomplete
-          - allocator: lt
-            predicate: ${{ inputs.platform == 'alpine' }}
           # sm: ../src/supermalloc.h:10:31: error: expected initializer before '__THROW'
           - allocator: sm
             predicate: ${{ inputs.platform == 'alpine' }}
