@@ -746,9 +746,9 @@ function run_test_cmd {  # <test name> <command>
   for alloc in $alloc_run; do     # use order as given on the command line
   # for alloc in $alloc_all; do   # use order as specified in $alloc_all
     if test -n "$BENCH_RUN_EXCLUDED" && pair_excluded "$alloc" "$cur_test"; then
-      echo "---- $1: running $alloc for $cur_test despite exclusion (BENCH_RUN_EXCLUDED=1)"
+      echo "---- $1: running $cur_test for $alloc despite exclusion (BENCH_RUN_EXCLUDED=1)"
     elif pair_excluded "$alloc" "$cur_test"; then
-      echo "---- $1: skipping $alloc for $cur_test (excluded, see bench.sh)"
+      echo "---- $1: skipping $cur_test for $alloc (excluded, see bench.sh)"
       continue
     fi
     if contains "$alloc_run" "$alloc"; then
