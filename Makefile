@@ -129,9 +129,11 @@ lt_LIB=gnu.make.lib/libltalloc.$(EXTSO)
 sg_LIB=libSlimGuard.so
 
 ff_PATCH=ff.patch
+fg_PATCH=fg.patch
 gd_PATCH=gd.patch
 hm_PATCH=hm.patch
 lean_PATCH=lean.patch
+lt_PATCH=lt.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
 rocksdb_PATCH=rocksdb.patch
@@ -250,6 +252,9 @@ extern/lp/.unpacked: archives/lp-$(lp_LABEL).clone
 	git -C $(@D) checkout --detach FETCH_HEAD
 	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/extra_cmake_options=""/extra_cmake_options="-D_GNU_SOURCE=1"/' build.sh
 	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/cmake --build $$build_dir --parallel/cmake --build $$build_dir --target pas_lib --parallel/' build.sh
+ifeq ($(shell uname -m), x86_64)
+	cd $(@D)/Source/bmalloc/libpas && sed -i $(ORIG) 's/-DCMAKE_C_FLAGS=$$extra_cmake_options/-DCMAKE_C_FLAGS="$${extra_cmake_options} -mcx16"/' build.sh
+endif
 	echo "$(lp_LABEL) $(lp_VERSION)" > $@
 
 # mi,mi2,mi3: cmake, and 3 different variants

@@ -9,3 +9,15 @@ diff --git a/src/cache.cc b/src/cache.cc
      }
    }
    //printf("recovered %ld\n", recovered);
+--- a/src/supermalloc.h
++++ b/src/supermalloc.h
+@@ -2,6 +2,9 @@
+ #define BMALLOC_H
+ 
+ #include <sys/types.h>
++#ifndef __THROW
++#define __THROW
++#endif
+ 
+ #ifdef __cplusplus
+ extern "C" {

@@ -137,27 +137,6 @@ jobs:
           - predicate: false
 
           # Alpine Specific disables.
-          # dh: glibc-specific
-          - allocator: dh
-            predicate: ${{ inputs.platform == 'alpine' }}
-          # fg: Uses execinfo.h, which is a GNU extension
-          - allocator: fg
-            predicate: ${{ inputs.platform == 'alpine' }}
-          # gd: ?
-          - allocator: gd
-            predicate: ${{ inputs.platform == 'alpine' }}
-          # hd: glibc-specific
-          - allocator: hd
-            predicate: ${{ inputs.platform == 'alpine' }}
-          # lp: /__w/mimalloc-bench/mimalloc-bench/extern/lp/Source/bmalloc/libpas/src/libpas/pas_thread_local_cache.c:218:22: error: call to undeclared function 'pthread_getname_np'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]
-          - allocator: lp
-            predicate: ${{ inputs.platform == 'alpine' }}
-          # lt: return type 'struct mallinfo' is incomplete
-          - allocator: lt
-            predicate: ${{ inputs.platform == 'alpine' }}
-          # sm: ../src/supermalloc.h:10:31: error: expected initializer before '__THROW'
-          - allocator: sm
-            predicate: ${{ inputs.platform == 'alpine' }}
       fail-fast: false
     name: ${{ matrix.allocator }} - build and benchmark
     container:

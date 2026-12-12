@@ -1,0 +1,24 @@
+--- a/errmsg.hh
++++ b/errmsg.hh
+@@ -30,7 +30,9 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <stdio.h>
++#if defined(__GLIBC__)
+ #include <execinfo.h>
++#endif
+ #include "xdefines.hh"
+ #include "log.hh"
+ 
+@@ -39,7 +41,11 @@
+ 
+ void printCallStack(){
+   void* array[256];
++#if defined(__GLIBC__)
+   int frames = backtrace(array, 256);
++#else
++  int frames = 0;
++#endif
+ 
+   char main_exe[FILENAMELENGTH];
+   readlink("/proc/self/exe", main_exe, FILENAMELENGTH);

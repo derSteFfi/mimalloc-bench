@@ -1,0 +1,24 @@
+--- a/gnu.make.lib/gnuwrapper.cc
++++ b/gnu.make.lib/gnuwrapper.cc
+@@ -95,6 +95,10 @@
+ 	return 0;
+ }
+ 
++#if !defined(__GLIBC__)
++// musl lacks struct mallinfo; supply the glibc layout for the stub
++struct mallinfo { int arena, ordblks, smblks, hblks, hblkhd, usmblks, fsmblks, uordblks, fordblks, keepcost; };
++#endif
+ struct mallinfo mallinfo(void)
+ {
+ 	struct mallinfo m = {0};
+--- a/ltalloc.cc
++++ b/ltalloc.cc
+@@ -939,7 +939,7 @@
+ 	unsigned int sizeClass = get_size_class(size_final);
+ 	ThreadCache *tc = &threadCache[sizeClass];
+ 	FreeBlock *fb = tc->freeList;
+-	uintptr_t buffer = NULL;
++	uintptr_t buffer = 0;
+ #ifdef LTALLOC_OVERFLOW_DETECTION
+ 	size_t size_chunk = class_to_size(sizeClass);;
+ #endif
