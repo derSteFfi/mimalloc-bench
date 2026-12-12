@@ -323,7 +323,7 @@ out/allocs/libmng.$(EXTSO): extern/mng/.patched | out/allocs
 # rmalloc: uses CMake presets
 out/allocs/librmalloc.$(EXTSO): extern/rmalloc/.unpacked | out/allocs
 	cmake -S extern/rmalloc -B extern/rmalloc/build --preset linux-release
-	cmake --build extern/rmalloc/build --preset linux-release -j$(PROCS)
+	cmake --build extern/rmalloc/build -j$(PROCS)
 	cp extern/rmalloc/build/lib/release/librmalloc.$(EXTSO) $@
 
 #rp: uses ninja, one fix in build.ninja
