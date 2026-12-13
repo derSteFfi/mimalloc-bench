@@ -29,10 +29,13 @@ readonly tests_exclude_macos="sh6bench sh8bench redis"
 # bench.sh runs (CI, ci-local rows, local runs); set
 # BENCH_RUN_EXCLUDED=1 to run excluded pairs anyway.
 readonly tests_exclude_pairs="\
-# larson-sized respawns workers from dying threads, and guarder hands
-# out the just-freed slot (with its custom stack) while the dying
-# thread's glibc epilogue still runs there; the newborn then crashes.
+# larson and larson-sized (same source) respawn workers from dying
+# threads, and guarder hands out the just-freed slot (with its custom
+# stack) while the dying thread's glibc epilogue still runs there; the
+# newborn then crashes. Rare at larson's respawn interval and
+# load-dependent (one CI occurrence so far).
 gd larson-sized
+gd larson
 "
 
 # --------------------------------------------------------------------
