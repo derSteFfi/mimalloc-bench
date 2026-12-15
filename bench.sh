@@ -23,6 +23,21 @@ tests_run=""
 tests_exclude=""
 readonly tests_exclude_macos="sh6bench sh8bench redis"
 
+# Excluded (allocator, test) pairs, one functional line per pair:
+#   <allocator> <test>
+# Comment lines above an entry say why. Exclusions apply wherever
+# bench.sh runs (CI, ci-local rows, local runs); set
+# BENCH_RUN_EXCLUDED=1 to run excluded pairs anyway.
+readonly tests_exclude_pairs="\
+# larson and larson-sized (same source) respawn workers from dying
+# threads, and guarder hands out the just-freed slot (with its custom
+# stack) while the dying thread's glibc epilogue still runs there; the
+# newborn then crashes. Rare at larson's respawn interval and
+# load-dependent (one CI occurrence so far).
+gd larson-sized
+gd larson
+"
+
 # --------------------------------------------------------------------
 # Environment
 # --------------------------------------------------------------------
@@ -269,6 +284,17 @@ function tests_run_remove {   # <test>  :remove from runnable tests
       tests_run_add "$tst"
     fi
   done
+}
+
+function pair_excluded {  # <allocator> <test>  :true when the pair is in tests_exclude_pairs
+  local alloc tst rest
+  while read -r alloc tst rest; do
+    case "$alloc" in ''|\#*) continue;; esac   # blanks and comment lines
+    if [ "$alloc" = "$1" ] && [ "$tst" = "$2" ]; then
+      return 0
+    fi
+  done <<< "$tests_exclude_pairs"
+  return 1
 }
 
 function tests_run_add_remove { # <test> <add?> 
@@ -722,6 +748,12 @@ function run_test_cmd {  # <test name> <command>
   echo "---- $repeat: $1"  
   for alloc in $alloc_run; do     # use order as given on the command line
   # for alloc in $alloc_all; do   # use order as specified in $alloc_all
+    if test -n "$BENCH_RUN_EXCLUDED" && pair_excluded "$alloc" "$cur_test"; then
+      echo "---- $1: running $cur_test for $alloc despite exclusion (BENCH_RUN_EXCLUDED=1)"
+    elif pair_excluded "$alloc" "$cur_test"; then
+      echo "---- $1: skipping $cur_test for $alloc (excluded, see bench.sh)"
+      continue
+    fi
     if contains "$alloc_run" "$alloc"; then
       alloc_lib_set "$alloc"  # sets alloc_lib to point to the allocator .so file
       for ((i=$test_repeats; i>0; i--)); do
@@ -746,6 +778,7 @@ function run_test_cmd {  # <test name> <command>
 echo "# benchmark allocator elapsed rss user sys page-faults page-reclaims" > $benchres
 
 function run_test {  # <test>
+  cur_test="$1"  # canonical test name: run_test_cmd sees recorded names (larson-sized -> larsonN-sized)
   case $1 in
     cfrac)
       run_test_cmd "cfrac" "./cfrac 17545186520507317056371138836327483792789528";;
