@@ -38,8 +38,10 @@ fg_ENV=SSE2RNG=1
 iso_ENV=library
 lf_ENV=liblite-malloc-shared.so
 lt_ENV=-C gnu.make.lib
+ff_ENV=sharednpmt
+mng_ENV=libmallocng.so
 hd_ENV=-C src
-redis_ENV=USE_JEMALLOC=no MALLOC=libc BUILD_TLS=no -C src
+redis_ENV=USE_JEMALLOC=no MALLOC=libc BUILD_TLS=no -C src redis-server redis-cli redis-benchmark
 rocksdb_ENV=DISABLE_WARNING_AS_ERROR=1 DISABLE_JEMALLOC=1 ROCKSDB_DISABLE_TCMALLOC=1 PORTABLE=1 db_bench
 
 # TODO: Mac seems to report 'arm64' here
@@ -189,7 +191,7 @@ clean-archives:
 #dh: uses cmake
 out/allocs/libdh.$(EXTSO): extern/dh/.unpacked | out/allocs
 	cmake -S extern/dh -B extern/dh/build -D BUILD_DIEHARDER=1
-	cmake --build extern/dh/build -j $(PROCS)
+	cmake --build extern/dh/build --target dieharder -j $(PROCS)
 	cp extern/dh/build/libdieharder.$(EXTSO) $@
 
 #ff: make
@@ -260,54 +262,55 @@ endif
 # mi,mi2,mi3: cmake, and 3 different variants
 out/allocs/libmi.$(EXTSO): extern/mi/.unpacked | out/allocs
 	cmake -S extern/mi -B extern/mi/out/release
-	cmake --build extern/mi/out/release -j$(PROCS)
+	cmake --build extern/mi/out/release --target mimalloc -j$(PROCS)
 	cp extern/mi/out/release/libmimalloc.$(EXTSO) $@
 
 out/allocs/libmi-sec.$(EXTSO): extern/mi/.unpacked | out/allocs
 	cmake -S extern/mi -B extern/mi/out/secure -DMI_SECURE=ON
-	cmake --build extern/mi/out/secure -j$(PROCS)
+	cmake --build extern/mi/out/secure --target mimalloc -j$(PROCS)
 	cp extern/mi/out/secure/libmimalloc-secure.$(EXTSO) $@
 
 out/allocs/libmi-dbg.$(EXTSO): extern/mi/.unpacked | out/allocs
 	cmake -S extern/mi -B extern/mi/out/debug -DMI_CHECK_FULL=ON
-	cmake --build extern/mi/out/debug -j$(PROCS)
+	cmake --build extern/mi/out/debug --target mimalloc -j$(PROCS)
 	cp extern/mi/out/debug/libmimalloc-debug.$(EXTSO) $@
 
 out/allocs/libmi2.$(EXTSO): extern/mi2/.unpacked | out/allocs
 	cmake -S extern/mi2 -B extern/mi2/out/release
-	cmake --build extern/mi2/out/release -j$(PROCS)
+	cmake --build extern/mi2/out/release --target mimalloc -j$(PROCS)
 	cp extern/mi2/out/release/libmimalloc.$(EXTSO) $@
 
 out/allocs/libmi2-sec.$(EXTSO): extern/mi2/.unpacked | out/allocs
 	cmake -S extern/mi2 -B extern/mi2/out/secure -DMI_SECURE=ON
-	cmake --build extern/mi2/out/secure -j$(PROCS)
+	cmake --build extern/mi2/out/secure --target mimalloc -j$(PROCS)
 	cp extern/mi2/out/secure/libmimalloc-secure.$(EXTSO) $@
 
 out/allocs/libmi2-dbg.$(EXTSO): extern/mi2/.unpacked | out/allocs
 	cmake -S extern/mi2 -B extern/mi2/out/debug -DMI_CHECK_FULL=ON
-	cmake --build extern/mi2/out/debug -j$(PROCS)
+	cmake --build extern/mi2/out/debug --target mimalloc -j$(PROCS)
 	cp extern/mi2/out/debug/libmimalloc-debug.$(EXTSO) $@
 
 out/allocs/libmi3.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cmake -S extern/mi3 -B extern/mi3/out/release
-	cmake --build extern/mi3/out/release -j$(PROCS)
+	cmake --build extern/mi3/out/release --target mimalloc -j$(PROCS)
 	cp extern/mi3/out/release/libmimalloc.$(EXTSO) $@
 
 out/allocs/libmi3-sec.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cmake -S extern/mi3 -B extern/mi3/out/secure -DMI_SECURE=ON
-	cmake --build extern/mi3/out/secure -j$(PROCS)
+	cmake --build extern/mi3/out/secure --target mimalloc -j$(PROCS)
 	cp extern/mi3/out/secure/libmimalloc-secure.$(EXTSO) $@
 
 out/allocs/libmi3-dbg.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cmake -S extern/mi3 -B extern/mi3/out/debug -DMI_CHECK_FULL=ON
-	cmake --build extern/mi3/out/debug -j$(PROCS)
+	cmake --build extern/mi3/out/debug --target mimalloc -j$(PROCS)
 	cp extern/mi3/out/debug/libmimalloc-debug.$(EXTSO) $@
 
 #mesh: cmake, out of tree
 out/allocs/libmesh.$(EXTSO): extern/mesh/.patched | out/allocs
 	cmake -S extern/mesh -B extern/mesh/out
 	# single job: https://github.com/plasma-umass/Mesh/issues/96
-	cmake --build extern/mesh/out -j1
+	#mesh: heap_layers is an undeclared include dependency (ExternalProject)
+	cmake --build extern/mesh/out --target heap_layers mesh -j1
 	cp extern/mesh/build/lib/libmesh.$(EXTSO) $@
 
 #nomesh: cmake, with meshing switched off, on a fresh unpatched copy
@@ -317,7 +320,8 @@ out/allocs/libnomesh.$(EXTSO): archives/mesh-$(mesh_LABEL).tar.gz | out/allocs
 	tar -x --strip-components=1 --overwrite -f $< -C extern/nomesh
 	cmake -S extern/nomesh -B extern/nomesh/out -DDISABLE_MESHING=ON
 	# single job: https://github.com/plasma-umass/Mesh/issues/96
-	cmake --build extern/nomesh/out -j1
+	#mesh: heap_layers is an undeclared include dependency (ExternalProject)
+	cmake --build extern/nomesh/out --target heap_layers mesh -j1
 	cp extern/nomesh/build/lib/libmesh.$(EXTSO) $@
 
 #mng: make
@@ -332,13 +336,15 @@ out/allocs/librmalloc.$(EXTSO): extern/rmalloc/.unpacked | out/allocs
 	cp extern/rmalloc/build/lib/release/librmalloc.$(EXTSO) $@
 
 #rp: uses ninja, one fix in build.ninja
+#rp: configure.py names the arch dir x86-64 on x86_64, raw uname -m otherwise
+rp_ARCH=$(subst x86_64,x86-64,$(shell uname -m))
 extern/rp/build.ninja: extern/rp/.unpacked
 	cd $(@D) && python3 configure.py
 	sed -i 's/-Werror//' $(@D)/build.ninja
 
 out/allocs/librp.$(EXTSO): extern/rp/build.ninja | out/allocs
-	cd extern/rp && ninja
-	cp $$(find extern/rp/bin -name librpmalloc.$(EXTSO) | head -n 1) $@
+	cd extern/rp && ninja bin/linux/release/$(rp_ARCH)/librpmalloc.so
+	cp extern/rp/bin/linux/release/$(rp_ARCH)/librpmalloc.$(EXTSO) $@
 
 #kp: cmake, builds in kp/out
 out/allocs/libkp.$(EXTSO): extern/kp/.unpacked | out/allocs
