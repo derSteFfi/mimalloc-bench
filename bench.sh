@@ -14,7 +14,7 @@ alloc_libs="sys="      # mapping from allocator to its .so as "<allocator>=<sofi
 readonly tests_all1="cfrac espresso barnes redis larson larson-sized mstress rptest gs lua"
 readonly tests_all2="alloc-test sh6bench sh8bench xmalloc-test cscratch glibc-simple glibc-thread rocksdb"
 readonly tests_all3="lean linux malloc-large mleak rbstress cthrash"
-readonly tests_all4="lean-mathlib z3 spec spec-bench security"
+readonly tests_all4="lean-mathlib z3 security"
 
 readonly tests_all="$tests_all1 $tests_all2 $tests_all3 $tests_all4"
 readonly tests_allt="$tests_all1 $tests_all2 $tests_all3"  # run with 'allt' command option
@@ -166,12 +166,6 @@ readonly redis_dir="$curdir"
 readonly pdfdoc="$curdir/large.pdf"
 readonly rocksdb_dir="$curdir"
 readonly linux_dir="$curdir/linux-src"
-
-readonly spec_dir="$curdir/../../spec2017"
-readonly spec_base="base"
-readonly spec_bench="refspeed"
-readonly spec_config="malloc-test-m64"
-
 
 # --------------------------------------------------------------------
 # Helper functions
@@ -428,9 +422,6 @@ while : ; do
         glibc)
             tests_run_add_remove "glibc-simple" "$flag_arg"
             tests_run_add_remove "glibc-thread" "$flag_arg";;
-        spec=*)
-            test_run_add "spec"
-            run_spec_bench="$flag_arg";;
         --external=*)
             read_external_allocators_from_file "$flag_arg";;
         -j=*|--procs=*)
@@ -615,8 +606,6 @@ function test_prereq_missing {  # <test> :print the missing artifacts of a selec
     rbstress)
       test -f "$benchdir/rbstress/stress_mem.rb" || echo "  rbstress: $benchdir/rbstress/stress_mem.rb"
       command -v ruby > /dev/null || echo "  rbstress: the ruby binary is not installed";;
-    spec|spec-bench)
-      test -d "$spec_dir" || echo "  $1: $spec_dir";;
     security)
       test -d "$curdir/security" || echo "  security: $curdir/security (make benchmarks)";;
     cthrash)
@@ -656,21 +645,6 @@ procsx4=$((procs * 4))
 procs_div2=$((procs / 2))
 procs_max16=$((procs > 16 ? 16 : procs))
 
-function set_spec_bench_dir {
-  if test -f "$1.0000/compare.out"; then
-    spec_bench_dir="$1.0000"
-  elif test -f "$1.0001/compare.out"; then
-    spec_bench_dir="$1.0001"
-  elif test -f "$1.0002/compare.out"; then
-    spec_bench_dir="$1.0002"
-  elif test -f "$1.0003/compare.out"; then
-    spec_bench_dir="$1.0003"
-  else
-    spec_bench_dir="$1.0004"
-  fi
-}
-
-
 # --------------------------------------------------------------------
 # Run a test
 # --------------------------------------------------------------------
@@ -705,11 +679,6 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
       make -C $leansrcdir/out/release clean-olean > /dev/null;;
     lua)
       make -C $luadir clean > /dev/null;;
-    spec-*)
-      readonly spec_subdir="${1#*-}"
-      set_spec_bench_dir "$spec_dir/benchspec/CPU/$spec_subdir/run/run_${spec_base}_${spec_bench}_${spec_config}"
-      echo "run spec benchmark in: $spec_bench_dir"
-      pushd "$spec_bench_dir";;
     barnes)
       infile="$benchdir/barnes/input";;
     linux)
@@ -833,7 +802,6 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
        ;;
   esac
 
-  case "$1" in spec-*) popd;; esac
   if test -n "$run_failed"; then
     # a crashed, cap-killed, or otherwise failed run measured nothing;
     # it shows up in the "Failed tests:" summary instead of the results
@@ -989,14 +957,6 @@ function run_test {  # <test>
       run_test_cmd "glibc-simple" "./glibc-simple";;
     glibc-thread)
       run_test_cmd "glibc-thread" "./glibc-thread $procs";;
-    spec)
-      case "$run_spec_bench" in
-        602) run_test_cmd "spec-602.gcc_s" "./sgcc_$spec_base.$spec_config gcc-pp.c -O5 -fipa-pta -o gcc-pp.opts-O5_-fipa-pta.s";;
-        620) run_test_cmd "spec-620.omnetpp_s" "./omnetpp_s_$spec_base.$spec_config -c General -r 0";;
-        623) run_test_cmd "spec-623.xalancbmk_s" "./xalancbmk_s_$spec_base.$spec_config -v t5.xml xalanc.xsl";;
-        648) run_test_cmd "spec-648.exchange2_s" "./exchange2_s_base.malloc-test-m64 6";;
-        *) echo "error: unknown spec benchmark";;
-      esac;;
     security)
       run_test_cmd "security";;
     *)
