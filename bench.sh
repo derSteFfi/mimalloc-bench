@@ -210,7 +210,9 @@ function alloc_is_installed { # <path> : path to .$extso-file
   if test -n "$darwin"; then
     return 0
   fi
-  err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
+  local wrap=""
+  test -n "$timeout_cmd" && wrap="$timeout_cmd -k 10s 10s"
+  err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
   if [ "$?" -ne 0 ]; then
     echo "failed to LD_PRELOAD a selected allocator: $1"
     test -n "$err" && echo "$err"
@@ -224,22 +226,46 @@ function alloc_fail_reason {  # <path> :print why an allocator library is not in
     echo "  the library file is missing: $1"
     return
   fi
-  err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
-  if [ "$?" -eq 0 ]; then
+  local wrap="" status=0 sig=0 signame=""
+  test -n "$timeout_cmd" && wrap="$timeout_cmd -k 10s 10s"
+  err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
+  status=$?
+  if test "$status" -gt 128; then
+    sig=$((status - 128))
+    signame=$(kill -l "$sig" 2>/dev/null)
+    case "$signame" in
+      ''|*[!A-Za-z]*) signame="";;
+      SIG*) ;;
+      ?*) signame="SIG$signame";;
+    esac
+  fi
+  if [ "$status" -eq 0 ]; then
     echo "  the LD_PRELOAD probe passes on re-check (transient failure?)"
+  elif test -n "$signame"; then
+    echo "  the probe process was killed by $signame, status $status, while the library was loaded:"
+    case "$signame" in
+      SIGABRT) echo "    the library's init aborted itself";;
+      SIGKILL) echo "    usually the kernel's oom killer, a memory limit or a sandbox - check dmesg";;
+      SIGSEGV) echo "    the library's init crashed";;
+    esac
+    test -n "$err" && echo "$err" | sed 's/^/    /'
+  elif [ "$status" -eq 124 ]; then
+    echo "  the probe hung while the library was loaded and was terminated, status $status"
+    test -n "$err" && echo "$err" | sed 's/^/    /'
   elif test -n "$err"; then
-    echo "  the dynamic loader reported:"
+    echo "  the probe run reported:"
     echo "$err" | sed 's/^/    /'
   else
-    echo "  the loader reported nothing and the library did not show up in /proc/self/maps:"
+    echo "  the probe found no loader error and the library did not show up in /proc/self/maps:"
     if ! test -r /proc/self/maps; then
       echo "    /proc/self/maps is not readable - the probe cannot verify the load"
     fi
-    err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" /bin/true 2>&1)
-    if [ "$?" -eq 0 ]; then
+    err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" /bin/true 2>&1)
+    status=$?
+    if [ "$status" -eq 0 ]; then
       echo "    a plain LD_PRELOAD of the library succeeds - the maps check is what failed"
     else
-      echo "    a plain LD_PRELOAD of the library fails as well:"
+      echo "    a plain LD_PRELOAD of the library fails as well (status $status):"
       test -n "$err" && echo "$err" | sed 's/^/      /'
     fi
   fi
