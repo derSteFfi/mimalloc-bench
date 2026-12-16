@@ -75,19 +75,21 @@ esac
 
 
 # --------------------------------------------------------------------
-# Check directories
+# Locate the checkout: bench.sh lives at the repo root; every path is
+# anchored there
 # --------------------------------------------------------------------
 
-readonly curdir=`pwd`
-if ! test -f ../../bench.sh; then
-  echo "error: you must run this script from the 'out/bench' directory!"
+readonly repodir=`cd "$(dirname "$0")" && pwd`
+readonly outdir="$repodir/out"
+readonly curdir="$outdir/bench"
+readonly localdevdir="$repodir/extern"
+readonly benchdir="$repodir/bench"
+readonly allocsdir="$outdir/allocs"
+if ! test -d "$curdir"; then
+  echo "error: no run payload at $curdir - run make first"
   exit 1
 fi
-readonly localdevdir='../../extern'
-pushd "../../bench" > /dev/null
-readonly benchdir=`pwd`
-popd > /dev/null
-readonly allocsdir="$curdir/../allocs"   # canonical allocator libraries
+cd "$curdir"
 
 
 # --------------------------------------------------------------------
