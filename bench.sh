@@ -38,6 +38,12 @@ readonly tests_exclude_pairs="\
 gd larsonN-sized
 gd larsonN
 
+# yal: rbstressN trips a yalloc threading race: free of an unmapped
+# mmap region (yal/region.h:140 reports: not mapped) under 4-thread
+# churn; ~1 in 7 runs (fork CI 49840399466, reproduced locally).
+# The pin d0776466 is the dormant upstream tip - no fix to bump to.
+yal rbstressN
+
 "
 
 # --------------------------------------------------------------------
