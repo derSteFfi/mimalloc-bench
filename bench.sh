@@ -35,8 +35,9 @@ readonly tests_exclude_pairs="\
 # stack) while the dying thread's glibc epilogue still runs there; the
 # newborn then crashes. Rare at larson's respawn interval and
 # load-dependent (one CI occurrence so far).
-gd larson-sized
-gd larson
+gd larsonN-sized
+gd larsonN
+
 "
 
 # --------------------------------------------------------------------
@@ -335,7 +336,7 @@ function tests_run_remove {   # <test>  :remove from runnable tests
   done
 }
 
-function pair_excluded {  # <allocator> <test>  :true when the pair is in tests_exclude_pairs
+function pair_excluded {  # <allocator> <test>  :true when the pair is in tests_exclude_pairs (test = the recorded row name: larsonN, rbstressN, ...)
   local alloc tst rest
   while read -r alloc tst rest; do
     case "$alloc" in ''|\#*) continue;; esac   # blanks and comment lines
@@ -843,10 +844,10 @@ function run_test_cmd {  # <test name> <command>
   echo "---- $repeat: $1"  
   for alloc in $alloc_run; do     # use order as given on the command line
   # for alloc in $alloc_all; do   # use order as specified in $alloc_all
-    if test -n "$BENCH_RUN_EXCLUDED" && pair_excluded "$alloc" "$cur_test"; then
-      echo "---- $1: running $cur_test for $alloc despite exclusion (BENCH_RUN_EXCLUDED=1)"
-    elif pair_excluded "$alloc" "$cur_test"; then
-      echo "---- $1: skipping $cur_test for $alloc (excluded, see bench.sh)"
+    if test -n "$BENCH_RUN_EXCLUDED" && pair_excluded "$alloc" "$1"; then
+      echo "---- $1: running $1 for $alloc despite exclusion (BENCH_RUN_EXCLUDED=1)"
+    elif pair_excluded "$alloc" "$1"; then
+      echo "---- $1: skipping $1 for $alloc (excluded, see bench.sh)"
       continue
     fi
     if contains "$alloc_run" "$alloc"; then
