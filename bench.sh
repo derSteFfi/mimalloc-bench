@@ -219,6 +219,32 @@ function alloc_is_installed { # <path> : path to .$extso-file
   return 0
 }
 
+function alloc_fail_reason {  # <path> :print why an allocator library is not installable
+  if [ ! -f "$1" ]; then
+    echo "  the library file is missing: $1"
+    return
+  fi
+  err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
+  if [ "$?" -eq 0 ]; then
+    echo "  the LD_PRELOAD probe passes on re-check (transient failure?)"
+  elif test -n "$err"; then
+    echo "  the dynamic loader reported:"
+    echo "$err" | sed 's/^/    /'
+  else
+    echo "  the loader reported nothing and the library did not show up in /proc/self/maps:"
+    if ! test -r /proc/self/maps; then
+      echo "    /proc/self/maps is not readable - the probe cannot verify the load"
+    fi
+    err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" /bin/true 2>&1)
+    if [ "$?" -eq 0 ]; then
+      echo "    a plain LD_PRELOAD of the library succeeds - the maps check is what failed"
+    else
+      echo "    a plain LD_PRELOAD of the library fails as well:"
+      test -n "$err" && echo "$err" | sed 's/^/      /'
+    fi
+  fi
+}
+
 function list_installed {  # print all allocators whose library exists
                            # (only a file check here; the LD_PRELOAD probe in
                            # alloc_is_installed would be too slow for --help)
@@ -528,7 +554,8 @@ for alloc in $alloc_requested; do
     case "$alloc" in sys) continue;; esac
     case " $alloc_reported " in *" $alloc "*) continue;; esac
     alloc_reported="$alloc_reported $alloc"
-    echo "error: allocator '$alloc' requested but not available ($(get_so_path "$alloc") missing or fails to preload)"
+    echo "error: allocator '$alloc' requested but not available:"
+    alloc_fail_reason "$(get_so_path "$alloc")"
   fi
 done
 if test -n "$alloc_reported"; then
