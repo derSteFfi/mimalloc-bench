@@ -20,6 +20,7 @@ readonly tests_all="$tests_all1 $tests_all2 $tests_all3 $tests_all4"
 readonly tests_allt="$tests_all1 $tests_all2 $tests_all3"  # run with 'allt' command option
 
 tests_run=""
+alloc_requested=""
 tests_exclude=""
 readonly tests_exclude_macos="sh6bench sh8bench redis"
 
@@ -75,19 +76,21 @@ esac
 
 
 # --------------------------------------------------------------------
-# Check directories
+# Locate the checkout: bench.sh lives at the repo root; every path is
+# anchored there
 # --------------------------------------------------------------------
 
-readonly curdir=`pwd`
-if ! test -f ../../bench.sh; then
-  echo "error: you must run this script from the 'out/bench' directory!"
+readonly repodir=`cd "$(dirname "$0")" && pwd`
+readonly outdir="$repodir/out"
+readonly curdir="$outdir/bench"
+readonly localdevdir="$repodir/extern"
+readonly benchdir="$repodir/bench"
+readonly allocsdir="$outdir/allocs"
+if ! test -d "$curdir"; then
+  echo "error: no run payload at $curdir - run make first"
   exit 1
 fi
-readonly localdevdir='../../extern'
-pushd "../../bench" > /dev/null
-readonly benchdir=`pwd`
-popd > /dev/null
-readonly allocsdir="$curdir/../allocs"   # canonical allocator libraries
+cd "$curdir"
 
 
 # --------------------------------------------------------------------
@@ -207,13 +210,65 @@ function alloc_is_installed { # <path> : path to .$extso-file
   if test -n "$darwin"; then
     return 0
   fi
-  err=$(LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
+  local wrap=""
+  test -n "$timeout_cmd" && wrap="$timeout_cmd -k 10s 10s"
+  err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
   if [ "$?" -ne 0 ]; then
     echo "failed to LD_PRELOAD a selected allocator: $1"
     test -n "$err" && echo "$err"
     return 1
   fi
   return 0
+}
+
+function alloc_fail_reason {  # <path> :print why an allocator library is not installable
+  if [ ! -f "$1" ]; then
+    echo "  the library file is missing: $1"
+    return
+  fi
+  local wrap="" status=0 sig=0 signame=""
+  test -n "$timeout_cmd" && wrap="$timeout_cmd -k 10s 10s"
+  err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
+  status=$?
+  if test "$status" -gt 128; then
+    sig=$((status - 128))
+    signame=$(kill -l "$sig" 2>/dev/null)
+    case "$signame" in
+      ''|*[!A-Za-z]*) signame="";;
+      SIG*) ;;
+      ?*) signame="SIG$signame";;
+    esac
+  fi
+  if [ "$status" -eq 0 ]; then
+    echo "  the LD_PRELOAD probe passes on re-check (transient failure?)"
+  elif test -n "$signame"; then
+    echo "  the probe process was killed by $signame, status $status, while the library was loaded:"
+    case "$signame" in
+      SIGABRT) echo "    the library's init aborted itself";;
+      SIGKILL) echo "    usually the kernel's oom killer, a memory limit or a sandbox - check dmesg";;
+      SIGSEGV) echo "    the library's init crashed";;
+    esac
+    test -n "$err" && echo "$err" | sed 's/^/    /'
+  elif [ "$status" -eq 124 ]; then
+    echo "  the probe hung while the library was loaded and was terminated, status $status"
+    test -n "$err" && echo "$err" | sed 's/^/    /'
+  elif test -n "$err"; then
+    echo "  the probe run reported:"
+    echo "$err" | sed 's/^/    /'
+  else
+    echo "  the probe found no loader error and the library did not show up in /proc/self/maps:"
+    if ! test -r /proc/self/maps; then
+      echo "    /proc/self/maps is not readable - the probe cannot verify the load"
+    fi
+    err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" /bin/true 2>&1)
+    status=$?
+    if [ "$status" -eq 0 ]; then
+      echo "    a plain LD_PRELOAD of the library succeeds - the maps check is what failed"
+    else
+      echo "    a plain LD_PRELOAD of the library fails as well (status $status):"
+      test -n "$err" && echo "$err" | sed 's/^/      /'
+    fi
+  fi
 }
 
 function list_installed {  # print all allocators whose library exists
@@ -346,7 +401,10 @@ while : ; do
   esac
 
   if contains "$alloc_all" "$flag"; then
-    alloc_run_add_remove "$flag" "$flag_arg"    
+    alloc_run_add_remove "$flag" "$flag_arg"
+    if test "$flag_arg" = "1"; then
+      alloc_requested="$alloc_requested $flag"
+    fi
   else
     if contains "$tests_all" "$flag"; then
       tests_run_add_remove "$flag" "$flag_arg"
@@ -509,7 +567,76 @@ echo "allocators: $alloc_run"
 echo "tests     : $tests_run"
 if [ ! -z "$tests_exclude" ]; then
   echo "(excluded tests: $tests_exclude)"
-fi  
+fi
+
+# --------------------------------------------------------------------
+# Validate the selection (point of use): report every requested
+# allocator that is not installable and every selected test whose
+# artifacts make did not build, before anything runs
+# --------------------------------------------------------------------
+
+for alloc in $alloc_requested; do
+  if ! contains "$alloc_run" "$alloc"; then
+    case "$alloc" in sys) continue;; esac
+    case " $alloc_reported " in *" $alloc "*) continue;; esac
+    alloc_reported="$alloc_reported $alloc"
+    echo "error: allocator '$alloc' requested but not available:"
+    alloc_fail_reason "$(get_so_path "$alloc")"
+  fi
+done
+if test -n "$alloc_reported"; then
+  exit 1
+fi
+
+function test_prereq_missing {  # <test> :print the missing artifacts of a selected test
+  case "$1" in
+    lua)
+      test -d "$luadir" || echo "  lua: $luadir (make lua)";;
+    lean)
+      test -d "$leansrcdir" || echo "  lean: $leansrcdir (make lean)"
+      if ! test -f "$leandir/lean"; then echo "  lean: $leandir/lean (make lean)"; fi;;
+    lean-mathlib)
+      test -d "$leanmldir" || echo "  lean-mathlib: $leanmldir (dev-only: make mathlib)"
+      test -d "$leansrcdir" || echo "  lean-mathlib: $leansrcdir (make lean)"
+      if ! test -f "$leandir/lean"; then echo "  lean-mathlib: $leandir/lean (make lean)"; fi;;
+    linux)
+      test -d "$linux_dir" || echo "  linux: $linux_dir (make linux)";;
+    redis)
+      test -f "$curdir/redis-benchmark" || echo "  redis: $curdir/redis-benchmark (make redis)"
+      test -f "$curdir/redis-server" || echo "  redis: $curdir/redis-server (make redis)";;
+    rocksdb)
+      test -f "$curdir/db_bench" || echo "  rocksdb: $curdir/db_bench (make rocksdb)";;
+    gs)
+      test -f "$pdfdoc" || echo "  gs: $pdfdoc (make benchmarks)"
+      command -v gs > /dev/null || echo "  gs: the gs binary is not installed";;
+    z3)
+      test -f "$benchdir/z3/test1.smt2" || echo "  z3: $benchdir/z3/test1.smt2"
+      command -v z3 > /dev/null || echo "  z3: the z3 binary is not installed";;
+    rbstress)
+      test -f "$benchdir/rbstress/stress_mem.rb" || echo "  rbstress: $benchdir/rbstress/stress_mem.rb"
+      command -v ruby > /dev/null || echo "  rbstress: the ruby binary is not installed";;
+    spec|spec-bench)
+      test -d "$spec_dir" || echo "  $1: $spec_dir";;
+    security)
+      test -d "$curdir/security" || echo "  security: $curdir/security (make benchmarks)";;
+    cthrash)
+      test -f "$curdir/cache-thrash" || echo "  cthrash: $curdir/cache-thrash (make benchmarks)";;
+    cscratch)
+      test -f "$curdir/cache-scratch" || echo "  cscratch: $curdir/cache-scratch (make benchmarks)";;
+    cfrac|espresso|barnes|larson|larson-sized|mstress|rptest|sh6bench|sh8bench|xmalloc-test|malloc-large|mleak|alloc-test|glibc-simple|glibc-thread)
+      test -f "$curdir/$1" || echo "  $1: $curdir/$1 (make benchmarks)"
+      if test "$1" = "barnes"; then
+        test -f "$benchdir/barnes/input" || echo "  barnes: $benchdir/barnes/input (make benchmarks)"
+      fi;;
+  esac
+}
+
+prereq_report=`for tst in $tests_run; do test_prereq_missing "$tst"; done`
+if test -n "$prereq_report"; then
+  echo "missing prerequisites for the selected tests:"
+  echo "$prereq_report"
+  exit 1
+fi
 
 if [ -z "$tests_run" ]; then
   warning "no tests are specified."
@@ -518,7 +645,7 @@ fi
 if [ -z "$alloc_run" ]; then
   warning "no allocators are specified."
   exit 1
-fi  
+fi
 
 readonly resdir="$curdir/../results"
 mkdir -p "$resdir"
