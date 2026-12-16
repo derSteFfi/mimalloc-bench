@@ -2,13 +2,13 @@
 import sys
 import os.path
 
-def summarize(alloc):
+def summarize(alloc, baseline):
 	print("{} TOTAL: {:.3}s CPU ovhd ({:>.2%}), {:>8.2f} MB MEM ovhd ({:>.2%})".format( \
 		alloc, \
-		cpu_total[alloc] - cpu_total['sys'], \
-		(cpu_total[alloc] - cpu_total['sys']) / cpu_total['sys'], \
-		(mem_total[alloc] - mem_total['sys'])/1024, \
-		(mem_total[alloc] - mem_total['sys']) / mem_total['sys']))
+		cpu_total[alloc] - cpu_total[baseline], \
+		(cpu_total[alloc] - cpu_total[baseline]) / cpu_total[baseline], \
+		(mem_total[alloc] - mem_total[baseline])/1024, \
+		(mem_total[alloc] - mem_total[baseline]) / mem_total[baseline]))
 
 if len(sys.argv) < 2:
 	print("I need a file to parse!")
@@ -53,12 +53,16 @@ with open(sys.argv[1], 'r') as f:
 					continue
 	mem_total = dict()
 	cpu_total = dict()
+	if len(sys.argv) > 2:
+		baseline = sys.argv[2]
+	else:
+		baseline = "sys"
 	for bench in results:
 		try:
-			baseline_cpu = results[bench]['sys'][1] / results[bench]['sys'][0]
-			baseline_mem = results[bench]['sys'][2] / results[bench]['sys'][0]
+			baseline_cpu = results[bench][baseline][1] / results[bench][baseline][0]
+			baseline_mem = results[bench][baseline][2] / results[bench][baseline][0]
 		except KeyError:
-			print("sys not found in allocs for benchmark:", bench)
+			print(baseline, "not found in allocs for benchmark:", bench)
 			print(results[bench])
 			exit(1)
 		for alloc in results[bench]:
@@ -70,10 +74,8 @@ with open(sys.argv[1], 'r') as f:
 			mem = results[bench][alloc][2] / results[bench][alloc][0]
 			mem_total[alloc] += mem
 			cpu_total[alloc] += cpu
-#			if alloc == 'sys':
-#				continue
 			print("{:>14}\t{}\tCPU {:>6.2f}s ovhd {:>7.2%} MEM {:>9.1f} kB ovhd {:>8.2%} ({:>8.2f}s, {:>8} kB)".format(bench, alloc, cpu, (cpu / baseline_cpu) - 1, mem, (mem / baseline_mem) - 1, cpu - baseline_cpu, int(mem - baseline_mem)))
 	for alloc in cpu_total:
-		if alloc == "sys":
+		if alloc == baseline:
 			continue
-		summarize(alloc)
+		summarize(alloc, baseline)
