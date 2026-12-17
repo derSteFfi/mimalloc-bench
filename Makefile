@@ -413,8 +413,10 @@ out/allocs/libtc.$(EXTSO): extern/tc/Makefile | out/allocs
 	cp extern/tc/.libs/libtcmalloc_minimal.$(EXTSO) $@
 
 #tcg: bazel
+tcg_BAZEL_FLAGS = --disk_cache=$(abspath out/tcg-cache/disk) --repository_cache=$(abspath out/tcg-cache/repos)
+
 out/allocs/libtcg.$(EXTSO): extern/tcg/.patched | out/allocs
-	cd extern/tcg && bazel build -c opt tcmalloc //tcmalloc:libtcmalloc.so
+	cd extern/tcg && bazel build $(tcg_BAZEL_FLAGS) -c opt tcmalloc //tcmalloc:libtcmalloc.so
 	cp extern/tcg/bazel-bin/tcmalloc/libtcmalloc.$(EXTSO) $@
 
 #s: rust workspace
