@@ -25,11 +25,13 @@ FROM fedora:44 AS fedora
 RUN dnf -y --quiet --nodocs install gcc-c++ clang lld llvm-devel unzip \
   dos2unix bc gmp-devel wget gawk cmake python3 python3-six ruby ninja-build libtool \
   autoconf git patch time sed ghostscript libatomic libstdc++ libstdc++-static which \
-  gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel procps-ng
+  gflags-devel xz readline-devel snappy-devel cargo flex bison elfutils-libelf-devel procps-ng zstd
 # ci: GHA ships a path-attached AppArmor profile for /usr/bin/gs - run the copy instead
 RUN cp -L /usr/bin/gs /usr/local/bin/gs
-# ci: the base zstd CLI is older than the system libzstd and refuses to run, breaking actions/cache; gzip fallback suffices
-RUN dnf -y --quiet remove zstd || true
+# ci: the package set bumps libzstd past the base's CLI and a broken CLI kills actions/cache saves (no gzip fallback) - align the pair, keep it only if it runs
+RUN dnf -y --quiet upgrade zstd libzstd \
+  && echo t | zstd | zstd -d >/dev/null 2>&1 \
+  || dnf -y --quiet remove zstd
 # Install bazel (official release binary, pinned)
 RUN wget -q -O /usr/bin/bazel https://github.com/bazelbuild/bazel/releases/download/8.8.0/bazel-8.8.0-linux-x86_64 \
   && chmod +x /usr/bin/bazel
