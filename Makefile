@@ -445,19 +445,18 @@ out/bench/db_bench out/bench/librocksdb.so.11.1 &: extern/rocksdb/.patched | out
 # lean: cmake; the build stays in the tree (its bin/ is the freshness unit).
 lean_CMAKE_FLAGS = -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
 
-extern/lean/library/init/version.lean: extern/lean/.patched
-	env CC=gcc CXX="g++" cmake -S extern/lean/src -B extern/lean/out/release $(lean_CMAKE_FLAGS)
-
-extern/lean/bin/lean: extern/lean/library/init/version.lean
-	make -C extern/lean/out/release -j$(PROCS) bin_lean
-
-out/bench/lean: extern/lean/bin/lean | out/bench
-	cp -f extern/lean/bin/lean out/bench/
-
-# lean: copied from the built tree - version.lean and out/release are build products the run needs
-out/bench/lean-src: out/bench/lean | out/bench
+# lean: configured+built in out/bench/lean-src - matrix jobs need the
+# configured paths for clean-olean
+out/bench/lean-src: extern/lean/.patched | out/bench
 	rm -rf $@
 	cp -a extern/lean $@
+
+out/bench/lean-src/library/init/version.lean: out/bench/lean-src
+	env CC=gcc CXX="g++" cmake -S out/bench/lean-src/src -B out/bench/lean-src/out/release $(lean_CMAKE_FLAGS)
+
+out/bench/lean: out/bench/lean-src/library/init/version.lean
+	make -C out/bench/lean-src/out/release -j$(PROCS) bin_lean
+	cp -f out/bench/lean-src/bin/lean $@
 
 out/bench/lua-src: archives/lua-$(lua_LABEL).tar.gz | out/bench
 	rm -rf $@
