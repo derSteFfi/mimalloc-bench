@@ -42,7 +42,7 @@ ff_ENV=sharednpmt
 mng_ENV=libmallocng.so
 hd_ENV=-C src
 redis_ENV=USE_JEMALLOC=no MALLOC=libc BUILD_TLS=no -C src redis-server redis-cli redis-benchmark
-rocksdb_ENV=DISABLE_WARNING_AS_ERROR=1 DISABLE_JEMALLOC=1 ROCKSDB_DISABLE_TCMALLOC=1 PORTABLE=1 db_bench
+rocksdb_ENV=DEBUG_LEVEL=0 DISABLE_WARNING_AS_ERROR=1 DISABLE_JEMALLOC=1 ROCKSDB_DISABLE_TCMALLOC=1 PORTABLE=1 db_bench
 
 # TODO: Mac seems to report 'arm64' here
 ifeq ($(shell uname -m), aarch64)
@@ -112,7 +112,7 @@ $(ALLOCS): %: out/allocs/lib%.$(EXTSO)
 lua linux mathlib: %: extern/%/.unpacked
 lean: out/bench/lean
 redis: out/bench/redis-server out/bench/redis-cli out/bench/redis-benchmark
-rocksdb: out/bench/db_bench out/bench/librocksdb.so.11.1
+rocksdb: out/bench/db_bench
 
 # variant aliases (libraries installed by the rules below)
 hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg: %: out/allocs/lib%.$(EXTSO)
@@ -437,10 +437,9 @@ out/bench/redis-server out/bench/redis-cli out/bench/redis-benchmark &: extern/r
 
 # rocksdb: musl defines neither _POSIX_C_SOURCE nor _XOPEN_SOURCE by default,
 # which makes rocksdb allocate its cache shards with plain malloc.
-# db_bench is built shared (RUNPATH $ORIGIN) and needs its SONAME beside it.
-out/bench/db_bench out/bench/librocksdb.so.11.1 &: extern/rocksdb/.patched | out/bench
+out/bench/db_bench: extern/rocksdb/.patched | out/bench
 	make -C extern/rocksdb $(rocksdb_ENV) -j$(PROCS)
-	cp -f extern/rocksdb/db_bench extern/rocksdb/librocksdb.so.11.1 out/bench/
+	cp -f extern/rocksdb/db_bench $@
 
 # lean: cmake; the build stays in the tree (its bin/ is the freshness unit).
 lean_CMAKE_FLAGS = -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
