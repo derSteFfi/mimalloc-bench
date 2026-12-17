@@ -409,7 +409,7 @@ extern/tc/Makefile: extern/tc/configure
 	cd $(@D) && CXXFLAGS="$(CXXFLAGS) -w -DNDEBUG -O2" ./configure --enable-minimal --disable-debugalloc
 
 out/allocs/libtc.$(EXTSO): extern/tc/Makefile | out/allocs
-	make -C extern/tc -j $(PROCS)
+	make -C extern/tc -j $(PROCS) libtcmalloc_minimal.la
 	cp extern/tc/.libs/libtcmalloc_minimal.$(EXTSO) $@
 
 #tcg: bazel
