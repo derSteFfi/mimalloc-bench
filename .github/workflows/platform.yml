@@ -109,10 +109,21 @@ jobs:
           path: |
             out/allocs
             out/bench
-            out/tcg-cache
           key: benchbuild-${{ inputs.platform }}-${{ steps.cachekey.outputs.benchbuild }}
           restore-keys: |
             benchbuild-${{ inputs.platform }}-
+
+      # ci: own entry - keep the benchbuild path list identical to the matrix
+      # restore's (actions/cache versions entries by their path list, so a
+      # difference splits the version spaces); only this job consumes the bazel caches
+      - name: Cache the tcg bazel caches
+        id: tcgcache
+        uses: actions/cache@v6
+        with:
+          path: out/tcg-cache
+          key: tcgcache-${{ inputs.platform }}-${{ steps.cachekey.outputs.benchbuild }}
+          restore-keys: |
+            tcgcache-${{ inputs.platform }}-
 
       - name: Build the benchmarks
         if: steps.benchbuild.outputs.cache-hit != 'true'
