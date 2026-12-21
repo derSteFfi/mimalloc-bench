@@ -59,9 +59,15 @@ ifeq ($(shell uname -m), aarch64)
 gd_ENV := ARC4RNG=1
 endif
 
-.PHONY: all allocs hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg benchmarks benchmarks_all lean linux lua mathlib redis rocksdb clean-archives download-archives
+.PHONY: all allocs hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg benchmarks benchmarks_all conformance lean linux lua mathlib redis rocksdb clean-archives download-archives
 
-benchmarks: bench/CMakeLists.txt bench/shbench/sh6bench-new.c bench/shbench/sh8bench-new.c $(PDFDOC)
+CONF_BINS := $(patsubst bench/conformance/%.c,out/bench/conformance/%,$(wildcard bench/conformance/*.c))
+conformance: $(CONF_BINS)
+out/bench/conformance/%: bench/conformance/%.c
+	mkdir -p $(@D)
+	$(CC) -O2 -fno-builtin -pthread -o $@ $< -ldl
+
+benchmarks: conformance bench/CMakeLists.txt bench/shbench/sh6bench-new.c bench/shbench/sh8bench-new.c $(PDFDOC)
 	cmake -B out/bench -S bench
 	cmake --build out/bench -j $(PROCS)
 
