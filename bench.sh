@@ -19,6 +19,12 @@ readonly tests_all4="lean-mathlib z3 security"
 readonly tests_all="$tests_all1 $tests_all2 $tests_all3 $tests_all4"
 readonly tests_allt="$tests_all1 $tests_all2 $tests_all3"  # run with 'allt' command option
 
+readonly tests_category_conf="conf"
+readonly tests_category_corr="xmalloc-test mleak alloc-test"
+readonly tests_category_synth="larson larson-sized mstress rptest malloc-large sh6bench sh8bench cscratch cthrash rbstress glibc-simple glibc-thread"
+readonly tests_category_workloads="cfrac espresso barnes lean lua linux redis rocksdb z3"
+readonly tests_category_security="security"
+
 tests_run=""
 alloc_requested=""
 tests_exclude=""
@@ -426,6 +432,11 @@ while : ; do
             for tst in $tests_allt; do
               tests_run_add_remove "$tst" "$flag_arg"
             done;;
+        conf|corr|synth|workloads)
+            cat_name="tests_category_$flag"
+            for tst in ${!cat_name}; do
+              tests_run_add_remove "$tst" "$flag_arg"
+            done;;
         glibc)
             tests_run_add_remove "glibc-simple" "$flag_arg"
             tests_run_add_remove "glibc-thread" "$flag_arg";;
@@ -459,7 +470,13 @@ while : ; do
             echo "  allt                         run all tests"
             echo "  alla                         run all allocators"
             echo "  allsa                        run all \"secure\" allocators"
-            echo "  no-<test|allocator>          do not run specific <test> or <allocator>"   
+            echo "  no-<test|allocator>          do not run specific <test> or <allocator>"
+            echo ""
+            echo "test categories:"
+            echo "  conf                         run the conformance suite"
+            echo "  corr                         run the correctness tests"
+            echo "  synth                        run the synthetic benchmark tests"
+            echo "  workloads                    run the real-world workload tests"
             echo ""
             echo "allocators:"
             echo "  dh                           use dieharder"
@@ -615,6 +632,8 @@ function test_prereq_missing {  # <test> :print the missing artifacts of a selec
       command -v ruby > /dev/null || echo "  rbstress: the ruby binary is not installed";;
     security)
       test -d "$curdir/security" || echo "  security: $curdir/security (make benchmarks)";;
+    conf)
+      test -d "$curdir/conformance" || echo "  conf: $curdir/conformance (make benchmarks)";;
     cthrash)
       test -f "$curdir/cache-thrash" || echo "  cthrash: $curdir/cache-thrash (make benchmarks)";;
     cscratch)
@@ -775,6 +794,60 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
           fi
           rm -f "./$tmpfile"
        done
+       ;;
+    conf)
+       echo "== conformance results for $2 ==" >> $outfile
+       local conf_ok=0 conf_skip=0 conf_fail=0
+       local binary confname reason status sig name tmpfile summary
+       for binary in conformance/*
+       do
+          confname=$(basename "$binary")
+          tmpfile="$1-$2-tmp.txt"
+          status=0
+          ($timeout_cmd -k 5s 10s /usr/bin/env $3 ./$binary > "$tmpfile" 2> "$tmpfile.err") || status=$?
+          reason=""
+          case "$status" in
+            0)
+              conf_ok=$((conf_ok + 1))
+              echo "[ok]   $confname" >> "$outfile";;
+            77)
+              conf_skip=$((conf_skip + 1))
+              reason=$(sed -n 's/^skip: //p' "$tmpfile" | tail -n1)
+              echo "[skip] $confname: ${reason:-no reason given}" >> "$outfile";;
+            124)
+              conf_fail=$((conf_fail + 1))
+              echo "[FAIL] $confname: timed out (10s limit)" >> "$outfile"
+              echo "CONF-FAIL $2 $confname: timed out (10s limit)" >&2;;
+            *)
+              if test "$status" -gt 128; then
+                sig=$((status - 128))
+                name=$(kill -l "$sig" 2>/dev/null)
+                case "$name" in
+                  ''|*[!A-Za-z]*) reason="crashed, status $status";;
+                  SIG*) reason="crashed ($name), status $status";;
+                  ?*)   reason="crashed (SIG$name), status $status";;
+                esac
+              fi
+              if test -z "$reason"; then
+                reason=$(sed -n 's/^FAIL: //p' "$tmpfile" | tail -n1)
+              fi
+              if test -z "$reason"; then
+                reason="exited with $status"
+              fi
+              conf_fail=$((conf_fail + 1))
+              echo "[FAIL] $confname: $reason" >> "$outfile"
+              echo "CONF-FAIL $2 $confname: $reason" >&2
+              if test -s "$tmpfile.err"; then
+                cat "$tmpfile.err" | sed "s/^/CONF-FAIL $2 $confname | /" >&2
+              fi;;
+          esac
+          rm -f "./$tmpfile" "./$tmpfile.err"
+       done
+       summary="# conf summary for $2: $conf_ok ok, $conf_skip skipped, $conf_fail FAILED"
+       echo "$summary" >> "$outfile"
+       if test "$conf_fail" != "0"; then
+         echo "$summary" >&2
+       fi
        ;;
     *)
        $timecmd -a -o "$benchres.line" -f "$1${benchfill:${#1}} $2${allocfill:${#2}} %e %M %U %S %F %R" /usr/bin/env $3 $run_wrap $4 < "$infile" > "$outfile"
@@ -966,6 +1039,8 @@ function run_test {  # <test>
       run_test_cmd "glibc-thread" "./glibc-thread $procs";;
     security)
       run_test_cmd "security";;
+    conf)
+      run_test_cmd "conf";;
     *)
       warning "skipping unknown test: $1";;
   esac
@@ -974,6 +1049,7 @@ function run_test {  # <test>
 # Clear previous results
 rm "$benchres"
 rm -f "$resdir"/security-*-out.txt
+rm -f "$resdir"/conf-*-out.txt
 
 for ((repeat=$repeats; repeat>0; repeat--)); do
   for tst in $tests_run; do
@@ -1000,6 +1076,15 @@ fi
 for file in "$resdir"/security-*-out.txt
 do
   if [ -f "$file" ]; then
+    cat "$file"
+    echo ""
+  fi
+done
+
+for file in "$resdir"/conf-*-out.txt
+do
+  if [ -f "$file" ]; then
+    echo "# conformance summary"
     cat "$file"
     echo ""
   fi
