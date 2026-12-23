@@ -160,10 +160,11 @@ endef
 
 $(foreach alloc,$(ALLOCS),$(eval $(call parse_version,$(alloc))))
 $(foreach bench,$(BENCHMARKS_EXTERN),$(eval $(call parse_version,$(bench))))
+$(foreach sec,afl archeap villoc heaphopper,$(eval $(call parse_version,$(sec))))
 
 label_of = $($(1)_LABEL)
 
-projects := $(filter-out lp scudo nomesh,$(ALLOCS) $(BENCHMARKS_EXTERN))
+projects := $(filter-out lp scudo nomesh,$(ALLOCS) $(BENCHMARKS_EXTERN)) afl archeap villoc heaphopper
 archives := $(foreach project,$(projects),archives/$(project)-$($(project)_LABEL).tar.gz)
 clones := $(foreach project,lp scudo,archives/$(project)-$($(project)_LABEL).clone)
 
@@ -474,3 +475,47 @@ out/bench/linux-src: archives/linux-$(linux_LABEL).tar.gz | out/bench
 	rm -rf $@
 	mkdir -p $@
 	tar -x --strip-components=1 --overwrite -f $< -C $@
+
+SECURITY_OUT = out/security
+
+.PHONY: security-archeap security-heaphopper security-tools
+security-tools: security-archeap security-heaphopper
+
+security-archeap: $(SECURITY_OUT)/archeap/tool/AFLplusplus/afl-fuzz $(SECURITY_OUT)/archeap/driver/driver-fuzz $(SECURITY_OUT)/archeap/driver/driver
+extern/archeap/.unpacked: archives/archeap-$(archeap_LABEL).tar.gz archives/villoc-$(villoc_LABEL).tar.gz archives/afl-$(afl_LABEL).tar.gz
+	mkdir -p extern/archeap/tool/AFLplusplus extern/archeap/tool/villoc
+	tar -x --strip-components=1 --overwrite -f archives/archeap-$(archeap_LABEL).tar.gz -C extern/archeap
+	tar -x --strip-components=1 --overwrite -f archives/afl-$(afl_LABEL).tar.gz -C extern/archeap/tool/AFLplusplus
+	tar -x --strip-components=1 --overwrite -f archives/villoc-$(villoc_LABEL).tar.gz -C extern/archeap/tool/villoc
+	touch $@
+extern/archeap/.built: extern/archeap/.unpacked
+	cd extern/archeap && patch -p1 -N -r- < $(CURDIR)/patches/archeap.patch || \
+	  patch -p1 -r- -R --dry-run < $(CURDIR)/patches/archeap.patch >/dev/null 2>&1
+	cd extern/archeap && ./build.sh > /dev/null 2>&1
+	test -x extern/archeap/tool/AFLplusplus/afl-fuzz
+	test -x extern/archeap/driver/driver-fuzz
+	touch $@
+$(SECURITY_OUT)/archeap/tool/AFLplusplus/afl-fuzz: extern/archeap/.built
+	mkdir -p $(@D)
+	cp extern/archeap/tool/AFLplusplus/afl-fuzz $@
+$(SECURITY_OUT)/archeap/driver/driver-fuzz: extern/archeap/.built
+	mkdir -p $(@D)
+	cp extern/archeap/driver/driver-fuzz $@
+$(SECURITY_OUT)/archeap/driver/driver: extern/archeap/.built
+	mkdir -p $(@D)
+	cp extern/archeap/driver/driver $@
+
+security-heaphopper: extern/heaphopper/.built
+extern/heaphopper/.unpacked: archives/heaphopper-$(heaphopper_LABEL).tar.gz
+	mkdir -p extern/heaphopper
+	tar -x --strip-components=1 --overwrite -f archives/heaphopper-$(heaphopper_LABEL).tar.gz -C extern/heaphopper
+	touch $@
+$(SECURITY_OUT)/heaphopper-venv/.built:
+	python3 -m venv $(SECURITY_OUT)/heaphopper-venv
+	$(SECURITY_OUT)/heaphopper-venv/bin/pip install -q "angr>=10"
+	touch $@
+extern/heaphopper/.built: extern/heaphopper/.unpacked $(SECURITY_OUT)/heaphopper-venv/.built
+	cd extern/heaphopper && $(CURDIR)/$(SECURITY_OUT)/heaphopper-venv/bin/pip install -q -e .
+	cd extern/heaphopper && patch -p1 -N -r- < $(CURDIR)/patches/heaphopper.patch || \
+	  patch -p1 -r- -R --dry-run < $(CURDIR)/patches/heaphopper.patch >/dev/null 2>&1
+	touch $@

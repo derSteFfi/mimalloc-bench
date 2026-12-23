@@ -1,0 +1,136 @@
+diff -urN a/build.sh b/build.sh
+--- a/build.sh	2021-03-03 06:39:13.000000000 +0100
++++ b/build.sh	2026-12-22 17:05:41.667126816 +0100
+@@ -3,19 +3,14 @@
+ git submodule init
+ git submodule update
+ 
+-if [ ! -e tool/afl-2.52b ]; then
+-  pushd tool
+-  wget http://lcamtuf.coredump.cx/afl/releases/afl-2.52b.tgz
+-  tar -zxvf afl-2.52b.tgz
+-  rm afl-2.52b.tgz
+-  cd afl-2.52b
+-  patch < ../afl.patch
+-  popd
++if [ ! -e tool/AFLplusplus ]; then
++  echo "please run make security-archeap first" >&2
++  exit 1
+ fi
+ 
+-pushd tool/afl-2.52b
++pushd tool/AFLplusplus
+ make clean
+-make
++make -j$(nproc) all AFL_NO_X86=1
+ popd
+ 
+ pushd driver
+diff -urN a/driver/Makefile b/driver/Makefile
+--- a/driver/Makefile	2021-03-03 06:39:13.000000000 +0100
++++ b/driver/Makefile	2026-12-22 17:05:41.671126984 +0100
+@@ -1,5 +1,5 @@
+ CC ?= gcc
+-AFL_DIR := ../tool/afl-2.52b
++AFL_DIR := ../tool/AFLplusplus
+ CFLAGS += -std=gnu99 -g
+ 
+ APP := driver
+@@ -12,7 +12,7 @@
+ 	$(CC) $(CFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+ 
+ $(FUZZ_APP): driver.c
+-	$(AFL_DIR)/afl-gcc $(CFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
++	$(AFL_DIR)/afl-clang-fast $(CFLAGS) -o $@ $^ $(LDFLAGS) $(LDLIBS)
+ 
+ clean:
+ 	rm -rf $(APP) $(FUZZ_APP)
+diff -urN a/driver/driver.c b/driver/driver.c
+--- a/driver/driver.c	2021-03-03 06:39:13.000000000 +0100
++++ b/driver/driver.c	2026-12-22 14:56:36.145960581 +0100
+@@ -11,6 +11,7 @@
+ #include <unistd.h>
+ #include <sys/mman.h>
+ #include <sys/types.h>
++#include <sys/wait.h>
+ #include <signal.h>
+ #include <fcntl.h>
+ 
+@@ -133,6 +134,14 @@
+ ShadowMemory    g_buffer;
+ uintptr_t       g_lower_bound = 0;
+ uintptr_t       g_upper_bound = 0;
++
++/* driver-side confirm: replay the input N times from the identical
++   pre-execution state and signal the exploit only if every replay
++   signals it (ArcHeap's CONFIRM_NUM, moved out of the fuzzer). */
++static void __attribute__((noreturn)) attempt(void);
++int             g_confirm = 1;            /* DRIVER_CONFIRM */
++int             g_replay_timeout = 500;   /* DRIVER_REPLAY_TIMEOUT ms */
++int             g_exploit_sig = SIGUSR2;  /* or SIGABRT (the -a role) */
+ char            g_stmt_buf[0x1000];
+ int             g_stmt_size = 0;
+ Command         g_actions;
+@@ -1402,6 +1411,16 @@
+     exit(-1);
+   }
+ 
++  {
++    char* env;
++    if ((env = getenv("DRIVER_CONFIRM")))
++      g_confirm = atoi(env);
++    if ((env = getenv("DRIVER_REPLAY_TIMEOUT")))
++      g_replay_timeout = atoi(env);
++    if ((env = getenv("DRIVER_EXPLOIT_SIGNAL")) && !strcmp(env, "SIGABRT"))
++      g_exploit_sig = SIGABRT;
++  }
++
+   char* input_file = argv[optind];
+   char* bitmap_file = NULL;
+ 
+@@ -1441,6 +1460,39 @@
+   heap_mgr_init(&g_hmgr, heap_limit);
+   shadow_mem_init(&g_buffer, buffer_limit, sizeof(uintptr_t));
+ 
++  if (g_confirm > 1) {
++    /* supervisor: every attempt forks from THIS state - the input is
++       read, the bookkeeping initialized, the seed fixed; no action has
++       run, so the allocator-under-test state is the clean baseline. */
++    int hits = 0;
++    for (int i = 0; i < g_confirm; i++) {
++      pid_t p = fork();
++      if (p == 0) {
++        alarm(g_replay_timeout);   /* hung replay -> SIGALRM -> miss */
++        attempt();                 /* noreturn */
++      }
++      int st;
++      waitpid(p, &st, 0);
++      if (WIFSIGNALED(st) && WTERMSIG(st) == g_exploit_sig)
++        hits++;
++      else
++        break;                 /* first miss: vote already failed */
++    }
++    if (hits == g_confirm) {
++      signal(g_exploit_sig, SIG_DFL);
++      raise(g_exploit_sig);
++    }
++    return 0;                      /* vote failed: not a crash */
++  }
++
++  attempt();
++}
++
++/* the action interpreter, verbatim from the old main() tail: the
++   fuzzer drives one attempt per input; with confirm enabled the
++   supervisor above replays it N times and votes. */
++static void __attribute__((noreturn)) attempt(void)
++{
+   while (true) {
+     uint8_t op;
+     bool is_txn;
+diff -urN a/tool/.gitignore b/tool/.gitignore
+--- a/tool/.gitignore	2021-03-03 06:39:13.000000000 +0100
++++ b/tool/.gitignore	2026-12-22 17:05:41.667126816 +0100
+@@ -1 +1 @@
+-/afl-2.52b
++/AFLplusplus
