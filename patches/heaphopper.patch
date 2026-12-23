@@ -1,0 +1,129 @@
+diff -urN a/heaphopper/analysis/concretizer.py b/heaphopper/analysis/concretizer.py
+--- a/heaphopper/analysis/concretizer.py	2026-12-23 10:00:05.612683826 +0100
++++ b/heaphopper/analysis/concretizer.py	2026-12-23 10:00:05.741689273 +0100
+@@ -1,4 +1,5 @@
+ import angr
++from angr import claripy
+ import logging
+ 
+ logger = logging.getLogger('Concretizer')
+@@ -18,7 +19,7 @@
+ 
+                 vals = s.solver.eval_upto(var, 2)
+                 if len(vals) == 1:
+-                    new_var = s.solver.BVV(vals[0], s.arch.bits)
++                    new_var = claripy.BVV(vals[0], s.arch.bits)
+                     s.memory.store(addr, new_var, endness="Iend_LE")
+                     logger.info('Concretized {} @ {} to {}'.format(var, hex(addr), hex(vals[0])))
+ 
+diff -urN a/heaphopper/analysis/identify_bins/identifier.py b/heaphopper/analysis/identify_bins/identifier.py
+--- a/heaphopper/analysis/identify_bins/identifier.py	2026-12-23 10:00:05.612683826 +0100
++++ b/heaphopper/analysis/identify_bins/identifier.py	2026-12-23 10:00:05.748689568 +0100
+@@ -1,4 +1,5 @@
+ import angr
++from angr import claripy
+ import logging
+ import hashlib
+ import re
+@@ -77,7 +78,7 @@
+     states = []
+     for i in range(8, 0x1008, 8):
+         s = state.copy()
+-        malloc_size = state.solver.BVV(i, 8 * 8)
++        malloc_size = claripy.BVV(i, 8 * 8)
+         s.memory.store(malloc_sizes.rebased_addr, malloc_size, 8, endness='Iend_LE')
+ 
+         states.append(s)
+diff -urN a/heaphopper/analysis/tracer/tracer.py b/heaphopper/analysis/tracer/tracer.py
+--- a/heaphopper/analysis/tracer/tracer.py	2026-12-23 10:00:05.613683868 +0100
++++ b/heaphopper/analysis/tracer/tracer.py	2026-12-23 10:00:05.760690075 +0100
+@@ -272,7 +272,7 @@
+     # Set mem2chunk offset
+     mem2chunk_var = proj.loader.main_object.get_symbol('mem2chunk_offset')
+     var_dict['mem2chunk_addr'] = mem2chunk_var.rebased_addr
+-    mem2chunk = state.solver.BVV(value=config['mem2chunk_offset'], size=8 * 8)
++    mem2chunk = claripy.BVV(value=config['mem2chunk_offset'], size=8 * 8)
+     state.memory.store(var_dict['mem2chunk_addr'], mem2chunk, 8, endness='Iend_LE')
+ 
+     # Inject symbolic data into memory that can't be resolved
+@@ -281,7 +281,7 @@
+     # check if sym_data exists
+     if sdata_var:
+         for i in range(0, config['sym_data_size'], 8):
+-            smem_elem = state.solver.BVS('smem', 8 * 8)
++            smem_elem = claripy.BVS('smem', 8 * 8)
+             state.memory.store(sdata_var.rebased_addr + i, smem_elem, 8, endness='Iend_LE')
+             var_dict['sdata_addrs'].append(sdata_var.rebased_addr + i)
+ 
+@@ -297,7 +297,7 @@
+     var_dict['wtarget_addrs'] = []
+     write_target_var = proj.loader.main_object.get_symbol('write_target')
+     for i in range(0, write_target_var.size, 8):
+-        write_mem_elem = state.solver.BVS('write_mem', 8 * 8)
++        write_mem_elem = claripy.BVS('write_mem', 8 * 8)
+         state.memory.store(write_target_var.rebased_addr + i, write_mem_elem, 8, endness='Iend_LE')
+         var_dict['wtarget_addrs'].append(write_target_var.rebased_addr + i)
+         var_dict['global_vars'].append(write_target_var.rebased_addr + i)
+@@ -305,7 +305,7 @@
+     # Set header size
+     header_size_var = proj.loader.main_object.get_symbol('header_size')
+     var_dict['header_size_addr'] = header_size_var.rebased_addr
+-    header_size = state.solver.BVV(value=config['header_size'], size=8 * 8)
++    header_size = claripy.BVV(value=config['header_size'], size=8 * 8)
+     state.memory.store(var_dict['header_size_addr'], header_size, 8, endness='Iend_LE')
+ 
+ 
+@@ -323,13 +323,13 @@
+ 
+     for msize in var_dict['malloc_size_addrs']:
+         if len(config['malloc_sizes']) > 1:
+-            malloc_var = state.solver.BVS('malloc_size', bvs_size).zero_extend(bit_diff)
++            malloc_var = claripy.BVS('malloc_size', bvs_size).zero_extend(bit_diff)
+             constraint = claripy.Or(malloc_var == config['malloc_sizes'][0])
+             for bin_size in config['malloc_sizes'][1:]:
+                 constraint = claripy.Or(malloc_var == bin_size, constraint)
+             state.add_constraints(constraint)
+         else:
+-            malloc_var = state.solver.BVV(config['malloc_sizes'][0], state.arch.bits)
++            malloc_var = claripy.BVV(config['malloc_sizes'][0], state.arch.bits)
+         var_dict['malloc_size_bvs'].append(malloc_var)
+         state.memory.store(msize, claripy.BVV(0, 8 * 8), endness='Iend_LE')  # zero-fill first just in case
+         state.memory.store(msize, malloc_var, endness='Iend_LE')
+@@ -339,7 +339,7 @@
+     var_dict['fill_size_addrs'] = [fill_size_var.rebased_addr + i for i in range(0, fill_size_var.size, 8)]
+     var_dict['fill_size_vars'] = []
+     if config['chunk_fill_size'] == 'zero':
+-        var_dict['fill_size_vars'] = [state.solver.BVV(0, 8 * 8)] * len(var_dict['fill_size_addrs'])
++        var_dict['fill_size_vars'] = [claripy.BVV(0, 8 * 8)] * len(var_dict['fill_size_addrs'])
+     if config['chunk_fill_size'] == 'header_size':
+         var_dict['fill_size_vars'] = [header_size] * len(var_dict['fill_size_addrs'])
+     if config['chunk_fill_size'] == 'chunk_size':
+@@ -366,13 +366,13 @@
+     var_dict['overflow_sizes'] = []
+     for overflow_size_addr in var_dict['overflow_sizes_addrs']:
+         if len(config['overflow_sizes']) > 1:
+-            overflow_var = state.solver.BVS('overflow_size', bvs_size).zero_extend(bit_diff)
++            overflow_var = claripy.BVS('overflow_size', bvs_size).zero_extend(bit_diff)
+             constraint = claripy.Or(overflow_var == config['overflow_sizes'][0])
+             for bin_size in config['overflow_sizes'][1:]:
+                 constraint = claripy.Or(overflow_var == bin_size, constraint)
+             state.add_constraints(constraint)
+         else:
+-            overflow_var = state.solver.BVV(config['overflow_sizes'][0], state.arch.bits)
++            overflow_var = claripy.BVV(config['overflow_sizes'][0], state.arch.bits)
+         var_dict['overflow_sizes'].append(overflow_var)
+ 
+         state.memory.store(overflow_size_addr, overflow_var, endness='Iend_LE')
+@@ -424,9 +424,11 @@
+     allocator_name = os.path.basename(allocator_path)
+ 
+     # Create project and disable sim_procedures for the libc
++    extra_libs = [] if allocator_path == libc_path else [allocator_path]
+     proj = angr.Project(binary_name, exclude_sim_procedures_func=use_sim_procedure,
+                         load_options={'ld_path':[os.path.dirname(allocator_path), os.path.dirname(libc_path)],
+-                                              'auto_load_libs':True})
++                                              'auto_load_libs':True,
++                                              'force_load_libs': extra_libs})
+ 
+     # Find write_target
+     write_target_var = proj.loader.main_object.get_symbol('write_target')

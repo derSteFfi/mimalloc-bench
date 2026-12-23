@@ -1,0 +1,51 @@
+# System allocator (the host's own glibc; chunk layout constants stable
+# since tcache, validated on 2.39 x86_64; the layout is the same on any
+# 64-bit glibc, incl. aarch64).
+# Fully explicit because upstream parse_config() follows only ONE
+# global_config level. Chunk layout constants are glibc's: size field at
+# chunk+8, user memory at chunk+16.
+# @LIBC@/@LOADER@ are filled in by the driver from ldd at run time, so
+# the config does not pin one architecture's library paths.
+# Validated Dec 18: trace against upstream's fastbin_dup harness completes
+# cleanly and finds no vuln state (glibc 2.39 tcache hardening defeats the
+# primitive that the tool does find under the upstream libc-2.23 config).
+
+mem_corruption_fd: 3
+create_files: False
+wtarget_size: 4
+sym_data_size: 0x0
+zoo_depth: 8
+zoo_actions: {malloc: -1, free: -1, uaf: 1}
+zoo_dir: /tmp/zoo_dir_sys
+mcheck: disable
+
+allocator: @LIBC@
+libc: @LIBC@
+loader: @LOADER@
+log_level: WARNING
+store_desc: True
+fix_loader_problem: False
+use_mem_limiter: True
+mem_limit: 30
+spiller: False
+spiller_conf: {min: 1, max: 2, staging_min: 1, staging_max: 2}
+state_split_sizes: False
+drop_errored: True
+use_dfs: True
+use_vsa: False
+use_veritesting: False
+stop_found: True
+filter_fake_frees: False
+use_concretizer: False
+
+malloc_sizes: [0x8]
+overflow_sizes: [0]
+input_pre_constraint: False
+input_values: any
+header_size: 8
+mem2chunk_offset: 16
+chunk_fill_size: zero
+vulns: [bad_alloc]
+pocs_path: pocs_target
+
+num_results: 1
