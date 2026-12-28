@@ -68,15 +68,16 @@ extern "C" void * worker (void * arg)
     char * obj = new char[w1._objSize];
     //    printf ("obj = %p\n", obj);
     // Write into it a bunch of times.
+    volatile char * vobj = obj;
     for (int j = 0; j < w1._repetitions; j++) {
       for (int k = 0; k < w1._objSize; k++) {
 #if 0
 	volatile double d = 1.0;
 	d = d * d + d * d;
 #else
-	obj[k] = (char) k;
-	volatile char ch = obj[k];
-	ch++;
+	vobj[k] = (char) k;
+	volatile char ch = vobj[k];
+	vobj[k] = (char) (ch + 1);
 #endif
       }
     }

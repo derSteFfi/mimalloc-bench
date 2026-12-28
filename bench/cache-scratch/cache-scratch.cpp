@@ -78,11 +78,12 @@ extern "C" void * worker (void * arg)
     // Allocate the object.
     char * obj = new char[w1._objSize];
     // Write into it a bunch of times.
+    volatile char * vobj = obj;
     for (int j = 0; j < w1._repetitions; j++) {
       for (int k = 0; k < w1._objSize; k++) {
-	obj[k] = (char) k;
-	volatile char ch = obj[k];
-	ch++;
+	vobj[k] = (char) k;
+	volatile char ch = vobj[k];
+	vobj[k] = (char) (ch + 1);
       }
     }
     // Free the object.
