@@ -70,6 +70,7 @@ sleep=0            # mini sleeps between tests seem to improve stability
 run_limit=0        # time limit per run in seconds (0 = unlimited)
 error=0            # binary marker for errors during the run
 failed_runs=""     # accumulated failed runs
+tsvfile=""         # outcome record file (set by --tsv=<file>; empty = no record)
 case "$OSTYPE" in
   darwin*) 
     darwin="1"
@@ -452,6 +453,8 @@ while : ; do
             sleep="$flag_arg";;
         -T=*|--timeout=*)
             run_limit="$flag_arg";;
+        --tsv=*)
+            tsvfile="$flag_arg";;
         -v|--verbose)
             verbose="yes";;
         -h|--help|-\?|help|\?)
@@ -465,6 +468,7 @@ while : ; do
             echo "  -n=<n>                       number of repeats of each individual test (=$test_repeats)"
             echo "  -s=<n>, --sleep=<n>          seconds of sleep between each test (=$sleep)"
             echo "  -T=<n>, --timeout=<n>        time limit per run in seconds; on expiry the run's whole process group is killed and the run counts as failed (=$run_limit)"
+            echo "  --tsv=<file>                 write one machine-readable outcome row per test to <file>: test, alloc, outcome (ok|fail|timeout|skip), seconds, reason"
             echo "  --external=<file>            read external allocators from <file>, one per line, in the format <name> <path>"
             echo ""
             echo "  allt                         run all tests"
@@ -665,6 +669,9 @@ fi
 readonly resdir="$curdir/../results"
 mkdir -p "$resdir"
 readonly benchres="$resdir/benchres.csv"
+if test -n "$tsvfile"; then
+  : > "$tsvfile" || { warning "cannot write the tsv record $tsvfile"; tsvfile=""; }
+fi
 
 procsx2=$((procs * 2))
 procsx4=$((procs * 4))
@@ -684,6 +691,17 @@ function kill_job_tree { # kill <pid> and its children (e.g. a redis server runn
     kill -9 "$p" 2>/dev/null
   done
   kill -9 "$1" 2>/dev/null
+}
+
+function tsv_record {  # <test> <alloc> <outcome> <seconds> <reason>  :append one outcome row when --tsv is active
+  if test -n "$tsvfile"; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" >> "$tsvfile"
+  fi
+}
+
+function record_fail {  # <test> <alloc> <reason>  :register a failed run in the summary list and the tsv record
+  failed_runs+="$1:$2 "
+  tsv_record "$1" "$2" fail "" "$3"
 }
 
 function run_test_env_cmd { # <test name> <allocator name> <environment args> <command> <repeat>
@@ -724,7 +742,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
        sleep 0.1
        if [ -s "$tmpfile" ]; then
          error="1"
-         failed_runs+="$1:$2 "
+         record_fail "$1" "$2" "redis server failed to start"
          return
        fi
        rm -f "$tmpfile"
@@ -741,7 +759,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
        if [ -z "$server_ok" ]; then
          echo "$1 $2: redis server not accepting commands" >&2
          error="1"
-         failed_runs+="$1:$2 "
+         record_fail "$1" "$2" "redis server not accepting commands"
          kill_job_tree "$serverjob"
          wait "$serverjob" 2>/dev/null
          return
@@ -758,7 +776,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
        if pgrep -P "$serverjob" > /dev/null; then
          echo "$1 $2: redis server did not shut down" >&2
          error="1"
-         failed_runs+="$1:$2 "
+         record_fail "$1" "$2" "redis server did not shut down"
          run_failed="1"
          kill_job_tree "$serverjob"
        fi
@@ -809,13 +827,16 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
           case "$status" in
             0)
               conf_ok=$((conf_ok + 1))
+              tsv_record "conf:$confname" "$2" ok "" ""
               echo "[ok]   $confname" >> "$outfile";;
             77)
               conf_skip=$((conf_skip + 1))
               reason=$(sed -n 's/^skip: //p' "$tmpfile" | tail -n1)
+              tsv_record "conf:$confname" "$2" skip "" "${reason:-no reason given}"
               echo "[skip] $confname: ${reason:-no reason given}" >> "$outfile";;
             124)
               conf_fail=$((conf_fail + 1))
+              tsv_record "conf:$confname" "$2" timeout "" "timed out (10s limit)"
               echo "[FAIL] $confname: timed out (10s limit)" >> "$outfile"
               echo "CONF-FAIL $2 $confname: timed out (10s limit)" >&2;;
             *)
@@ -835,6 +856,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
                 reason="exited with $status"
               fi
               conf_fail=$((conf_fail + 1))
+              tsv_record "conf:$confname" "$2" fail "" "$reason"
               echo "[FAIL] $confname: $reason" >> "$outfile"
               echo "CONF-FAIL $2 $confname: $reason" >&2
               if test -s "$tmpfile.err"; then
@@ -876,7 +898,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
            echo "$1 $2: wrote nothing to $(basename "$outfile")" >&2
          fi
          error="1"
-         failed_runs+="$1:$2 "
+         record_fail "$1" "$2" "$reason"
          run_failed="1"
        fi
        ;;
@@ -915,7 +937,11 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
       echo "$1,$2: iterations: ${ops}, relative time: ${rtime}s"
       sed -E -i.bak "s/($1  *$2  *)[^ ]*/\10:$rtime/" "$benchres.line";;
   esac
-  test -f "$benchres.line" && cat "$benchres.line" | tee -a $benchres
+  if test -f "$benchres.line"; then
+    read -r _ _ secs _ < "$benchres.line"
+    tsv_record "$1" "$2" ok "$secs" ""
+    cat "$benchres.line" | tee -a $benchres
+  fi
 }
 
 function run_test_cmd {  # <test name> <command>
@@ -927,6 +953,7 @@ function run_test_cmd {  # <test name> <command>
       echo "---- $1: running $1 for $alloc despite exclusion (BENCH_RUN_EXCLUDED=1)"
     elif pair_excluded "$alloc" "$1"; then
       echo "---- $1: skipping $1 for $alloc (excluded, see bench.sh)"
+      tsv_record "$1" "$alloc" skip "" "pair excluded"
       continue
     fi
     if contains "$alloc_run" "$alloc"; then
