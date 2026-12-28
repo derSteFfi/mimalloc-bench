@@ -50,6 +50,11 @@ gd larsonN
 # The pin d0776466 is the dormant upstream tip - no fix to bump to.
 yal rbstressN
 
+# ff: xmalloc-testN and sh8benchN abort intermittently under ff
+# (workflow reduction since 924052d).
+ff sh8benchN
+ff xmalloc-testN
+
 "
 
 # --------------------------------------------------------------------

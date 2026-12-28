@@ -140,16 +140,10 @@ jobs:
     needs: [build-env-image, build-benchmarks]
     strategy:
       matrix:
-        allocator: [ff, fg, gd, hd, hm, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
-        testsuite: [allt]
-        # Used to provide a platform-specific predicate
-        predicate: [true, false]
-        exclude:
-          # Always exclude build when predicate is false.
-          - predicate: false
-
-          # Alpine Specific disables.
+        allocator: [sys, dh, ff, fg, gd, hd, hm, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
       fail-fast: false
+    # sys is the plumbing baseline: only its failure turns the run red
+    continue-on-error: ${{ matrix.allocator != 'sys' }}
     name: ${{ matrix.allocator }} - build and benchmark
     container:
       image: ${{ needs.build-env-image.outputs.image }}
@@ -182,9 +176,35 @@ jobs:
             benchbuild-${{ inputs.platform }}-
 
       - name: Check the allocator library is cached
+        if: matrix.allocator != 'sys'
+        id: check
         run: test -f out/allocs/lib${{ matrix.allocator }}.so || { echo "missing from the benchbuild cache - out/allocs/lib${{ matrix.allocator }}.so"; exit 1; }
 
       - name: Run the benchmarks
+        id: bench
         run: |
-          cd out/bench
-          ../../bench.sh ${{ matrix.allocator }} ${{ ('lt' == matrix.allocator && 'cfrac espresso barnes larson-sized rptest gs lua') || (contains('lf,gd', matrix.allocator) && 'cfrac espresso barnes larson-sized mstress rptest gs lua') || ('fg' == matrix.allocator && 'cfrac espresso barnes gs lua') || ('ff' == matrix.allocator && 'allt no-sh8bench no-xmalloc-test') || 'allt' }} -r=1
+          rc=0
+          ./bench.sh ${{ matrix.allocator }} allt conf -r=1 -T=1800 --tsv="$GITHUB_WORKSPACE/bench-record.tsv" || rc=$?
+          echo "exit=$rc" >> "$GITHUB_OUTPUT"
+          exit $rc
+
+      - name: Record the outcome
+        if: always()
+        run: |
+          phase=bench
+          if test "${{ steps.bench.outcome }}" = "skipped"; then
+            if test "${{ steps.check.outcome }}" = "failure"; then phase=build; else phase=infra; fi
+          fi
+          mkdir -p status
+          scripts/record-status.sh "${{ inputs.platform }}" "${{ matrix.allocator }}" "$phase" \
+            "${{ steps.bench.outputs.exit }}" "$GITHUB_WORKSPACE/bench-record.tsv" \
+            > "status/status-${{ inputs.platform }}-${{ matrix.allocator }}.tsv"
+          cat "status/status-${{ inputs.platform }}-${{ matrix.allocator }}.tsv"
+
+      - name: Upload the status rows
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: status-${{ inputs.platform }}-${{ matrix.allocator }}
+          path: status/
+          retention-days: 1
