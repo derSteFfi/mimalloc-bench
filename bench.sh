@@ -722,6 +722,7 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
   fi
   outfile="$resdir/$1-$2-out.txt"
   infile="/dev/null"
+  errred=""
 #  outfile="/dev/null"
   case "$1" in
     mathlib|lean*)
@@ -734,6 +735,8 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
       builddir="/tmp/linux_build"
       mkdir -p $builddir
       make -C $linux_dir O=$builddir distclean tinyconfig -j $procs > /dev/null;;
+    rocksdb)
+      errred="1";;
   esac
   case "$1" in
     redis*)
@@ -877,7 +880,11 @@ function run_test_env_cmd { # <test name> <allocator name> <environment args> <c
        fi
        ;;
     *)
-       $timecmd -a -o "$benchres.line" -f "$1${benchfill:${#1}} $2${allocfill:${#2}} %e %M %U %S %F %R" /usr/bin/env $3 $run_wrap $4 < "$infile" > "$outfile"
+       if test -n "$errred"; then
+         $timecmd -a -o "$benchres.line" -f "$1${benchfill:${#1}} $2${allocfill:${#2}} %e %M %U %S %F %R" /usr/bin/env $3 $run_wrap $4 < "$infile" > "$outfile" 2>&1
+       else
+         $timecmd -a -o "$benchres.line" -f "$1${benchfill:${#1}} $2${allocfill:${#2}} %e %M %U %S %F %R" /usr/bin/env $3 $run_wrap $4 < "$infile" > "$outfile"
+       fi
        local status=$?
        if test "$status" != "0"; then
          # the run's own output goes to $outfile, and that file does not survive

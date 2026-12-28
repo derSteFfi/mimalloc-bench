@@ -451,7 +451,7 @@ out/bench/db_bench: extern/rocksdb/.patched | out/bench
 	cp -f extern/rocksdb/db_bench $@
 
 # lean: cmake; the build stays in the tree (its bin/ is the freshness unit).
-lean_CMAKE_FLAGS = -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w" -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+lean_CMAKE_FLAGS = -DCUSTOM_ALLOCATORS=OFF -DLEAN_EXTRA_CXX_FLAGS="-w"
 
 # lean: configured+built in out/bench/lean-src - matrix jobs need the
 # configured paths for clean-olean
