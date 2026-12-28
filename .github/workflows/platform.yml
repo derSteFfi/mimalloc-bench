@@ -184,7 +184,7 @@ jobs:
         id: bench
         run: |
           rc=0
-          ./bench.sh ${{ matrix.allocator }} allt conf -r=1 -T=1800 --tsv="$GITHUB_WORKSPACE/bench-record.tsv" || rc=$?
+          ./bench.sh ${{ matrix.allocator }} allt conf -r=1 -T=900 --tsv="$GITHUB_WORKSPACE/bench-record.tsv" || rc=$?
           echo "exit=$rc" >> "$GITHUB_OUTPUT"
           exit $rc
 
