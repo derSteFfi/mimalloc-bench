@@ -8,6 +8,7 @@ concurrency:
 
 on:
   push:
+    branches: [main]
   pull_request:
   schedule:
     - cron: '0 0 * * 1'
@@ -22,3 +23,55 @@ jobs:
     name: ${{ matrix.platform }}
     with:
       platform: ${{ matrix.platform }}
+
+  # Publishes the allocator status table after every main-branch run:
+  collect-status:
+    needs: [build-and-run]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+    concurrency:
+      group: ci-data
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@v7
+
+      - name: Download the per-job status rows
+        uses: actions/download-artifact@v5
+        with:
+          pattern: 'status-*'
+          merge-multiple: true
+          path: status/
+
+      - name: Generate the status table
+        run: python3 scripts/gen-ci-status.py status/ --workflows .github/workflows --outdir gen/
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_EVENT: ${{ github.event_name }}
+          RUN_DATE: ${{ github.event.head_commit.timestamp }}
+
+      - name: Publish to the ci-data branch (single orphan commit)
+        run: |
+          export GIT_AUTHOR_NAME="github-actions[bot]" \
+                 GIT_AUTHOR_EMAIL="github-actions[bot]@users.noreply.github.com" \
+                 GIT_COMMITTER_NAME="github-actions[bot]" \
+                 GIT_COMMITTER_EMAIL="github-actions[bot]@users.noreply.github.com"
+          for f in status.svg ci-status.md status.json; do
+            test -f "gen/$f" || { echo "missing gen/$f"; exit 1; }
+            b=$(git hash-object -w "gen/$f")
+            printf '100644 blob %s\t%s\n' "$b" "$f"
+          done | git mktree > /tmp/status-tree
+          t=$(git mktree < /tmp/status-tree)
+          git fetch origin ci-data 2>/dev/null || true
+          if test "$(git rev-parse -q --verify origin/ci-data^{tree} 2>/dev/null)" = "$t"; then
+            echo "status unchanged - nothing to publish"
+            exit 0
+          fi
+          c=$(git commit-tree "$t" -m "ci status: run ${RUN_ID} (${RUN_EVENT})")
+          git push -f origin "$c:refs/heads/ci-data"
+        env:
+          RUN_ID: ${{ github.run_id }}
+          RUN_EVENT: ${{ github.event_name }}
