@@ -34,13 +34,25 @@ diff --git a/src/CMakeLists.txt b/src/CMakeLists.txt
 index b4529df92..f58d3c618 100644
 --- a/src/CMakeLists.txt
 +++ b/src/CMakeLists.txt
-@@ -141,4 +141,4 @@
+@@ -1,4 +1,7 @@
+-cmake_minimum_required(VERSION 2.8.7)
++cmake_minimum_required(VERSION 3.5)
++if(POLICY CMP0148)
++  cmake_policy(SET CMP0148 OLD)
++endif()
+ if ((${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION} GREATER 3.1) OR (${CMAKE_MAJOR_VERSION}.${CMAKE_MINOR_VERSION} EQUAL 3.1))
+   cmake_policy(SET CMP0054 NEW)
+ endif()
+@@ -139,7 +142,7 @@
+   "${LEAN_BINARY_DIR}/CTestCustom.cmake" @ONLY)
+ 
  # Windows does not support ulimit -s unlimited. So, we reserve a lot of stack space: 100Mb
 -if((${CYGWIN} EQUAL "1") OR (${CMAKE_SYSTEM_NAME} MATCHES "Windows"))
 +if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
    message(STATUS "Windows detected")
    set(LEAN_WIN_STACK_SIZE "104857600")
-@@ -301,6 +301,6 @@
+   if (MSVC)
+@@ -301,7 +304,7 @@
  # DL
  if (EMSCRIPTEN)
      # no dlopen
@@ -48,10 +60,13 @@ index b4529df92..f58d3c618 100644
 +elseif(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
    # TODO(Jared): config dlopen windows support
  else()
-@@ -353,5 +353,5 @@
+   set(EXTRA_LIBS ${EXTRA_LIBS} ${CMAKE_DL_LIBS})
+@@ -352,7 +355,7 @@
+     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pthread")
  endif()
  set(CMAKE_EXE_LINKER_FLAGS_TESTCOV "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
 -if ((${CYGWIN} EQUAL "1") OR (${CMAKE_SYSTEM_NAME} MATCHES "Windows"))
 +if (${CMAKE_SYSTEM_NAME} MATCHES "Windows")
      set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,--export-all")
  endif()
+ 
