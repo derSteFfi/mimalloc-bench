@@ -20,6 +20,7 @@ from datetime import datetime, timezone
 
 GREEN, RED, AMBER, GRAY, TEXT, BAND = ("#1a7f37", "#cf222e", "#9a6700",
                                        "#57606a", "#24292f", "#f6f8fa")
+RED_BG, AMBER_BG, ZEBRA, SEP = "#ffebe9", "#fff8c5", "#f7f9fb", "#e1e6eb"
 
 
 def parse_matrix(workflows_dir):
@@ -102,84 +103,99 @@ def compute(allocators, platforms, rows, run_meta):
     return table
 
 
-def bench_summary(cell):
-    n_ok, n_bad, n_sup = len(cell["bench_ok"]), len(cell["bench_bad"]), len(cell["suppressed"])
-    if not (n_ok or n_bad or n_sup):
-        if cell.get("exit", "0") not in ("", "0"):
-            return [("bad", "run \u2717")]
-        return []
-    parts = []
-    if n_bad:
-        parts.append(("bad", f"\u2717 {n_bad}"))
-    else:
-        parts.append(("ok", f"\u2713 {n_ok}/{n_ok + n_bad + n_sup}"))
-    if n_sup:
-        parts.append(("gray", f"-{n_sup}"))
-    return parts
-
-
-def conf_summary(cell):
-    n_ok, n_bad, n_skip = len(cell["conf_ok"]), len(cell["conf_bad"]), len(cell["conf_skip"])
-    if not (n_ok or n_bad or n_skip):
-        return []
-    parts = [("gray", "conf")]
-    if n_bad:
-        parts.append(("bad", f"\u2717 {n_bad}"))
-    else:
-        parts.append(("ok", f"\u2713 {n_ok}" + (f"/{n_ok + n_skip}" if n_skip else "")))
-    if n_skip:
-        parts.append(("gray", f"-{n_skip}"))
-    return parts
-
-
 def render_svg(table, platforms, run_meta):
-    col_alloc, col_plat, row_h, top = 120, 190, 34, 56
-    width = col_alloc + col_plat * len(platforms) + 24
-    height = top + row_h * len(table) + 30
-    out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" '
-           f'height="{height}" viewBox="0 0 {width} {height}" '
-           f'font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">',
-           f'<rect width="{width}" height="{height}" fill="#ffffff"/>']
+    # rects/lines first, then text: no background may paint over a label
+    col_alloc, w_conf, w_bench, gap = 96, 56, 56, 10
+    group = w_conf + gap + w_bench
+    plat_gap, row_h, top, left = 20, 26, 84, 14
+
+    def gx(i):
+        return left + col_alloc + i * (group + plat_gap)
+
+    width = gx(len(platforms) - 1) + group + 24
+    bottom = top + row_h * len(table)
+    height = bottom + 42
+    rects = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" '
+             f'height="{height}" viewBox="0 0 {width} {height}" '
+             f'font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">',
+             f'<rect width="{width}" height="{height}" fill="#ffffff"/>']
+    texts = []
+
+    def psv(p, s, f):
+        return f"{p}/{s}/{f}"
+
+    def parts(cell):
+        dash = ("\u2014", GRAY)
+        if cell["state"] == "build":
+            return None, RED_BG, dash, ("build \u2717", RED)
+        if cell["state"] == "infra":
+            return None, AMBER_BG, dash, ("infra \u2717", AMBER)
+        n_ok, n_bad, n_sup = (len(cell["bench_ok"]), len(cell["bench_bad"]),
+                              len(cell["suppressed"]))
+        n_cok, n_cbad, n_cskip = (len(cell["conf_ok"]), len(cell["conf_bad"]),
+                                  len(cell["conf_skip"]))
+        bench_red = False
+        total = n_ok + n_bad + n_sup
+        if total:
+            bench = (psv(n_ok, n_sup, n_bad), RED if n_bad else GREEN)
+            bench_red = n_bad > 0
+        elif cell.get("exit", "0") not in ("", "0"):
+            bench = ("run \u2717", RED)
+            bench_red = True
+        else:
+            bench = dash
+        ctotal = n_cok + n_cbad + n_cskip
+        if ctotal:
+            conf = (psv(n_cok, n_cskip, n_cbad), RED if n_cbad else GREEN)
+        else:
+            conf = dash
+        return (RED_BG if n_cbad else None), (RED_BG if bench_red else None), conf, bench
+
     head = f"CI status \u2014 run {run_meta['id']} \u00b7 {run_meta['event']} \u00b7 {run_meta['date']}"
-    out.append(f'<text x="16" y="24" font-size="13" fill="{TEXT}">{html.escape(head)}</text>')
-    out.append(f'<text x="16" y="42" font-size="11" fill="{GRAY}">'
-               f'sys = plumbing baseline (red run = environment broken, not an allocator)'
-               f'</text>')
-    x = 16
-    out.append(f'<text x="{x}" y="{top - 6}" font-size="12" fill="{GRAY}">allocator</text>')
+    texts.append(f'<text x="{left}" y="24" font-size="13" fill="{TEXT}">{html.escape(head)}</text>')
+    texts.append(f'<text x="{left}" y="56" font-size="12" font-weight="bold" '
+                 f'fill="{TEXT}">allocator</text>')
     for i, plat in enumerate(platforms):
-        out.append(f'<text x="{col_alloc + 16 + i * col_plat}" y="{top - 6}" '
-                   f'font-size="12" fill="{GRAY}">{plat}</text>')
+        cx = gx(i)
+        texts.append(f'<text x="{cx + group / 2}" y="56" font-size="12" font-weight="bold" '
+                     f'fill="{TEXT}" text-anchor="middle">{html.escape(plat)}</text>')
+        texts.append(f'<text x="{cx + w_conf / 2}" y="70" font-size="10" fill="{GRAY}" '
+                     f'text-anchor="middle">conf</text>')
+        texts.append(f'<text x="{cx + w_conf + gap + w_bench / 2}" y="70" font-size="10" '
+                     f'fill="{GRAY}" text-anchor="middle">bench</text>')
+
     for r, row in enumerate(table):
         y = top + r * row_h
         baseline = row["allocator"] == "sys"
-        if baseline:
-            out.append(f'<rect x="8" y="{y - 14}" width="{width - 16}" height="{row_h}" fill="{BAND}"/>')
-        out.append(f'<text x="{x}" y="{y + 6}" font-size="12" '
-                   f'fill="{TEXT if baseline else GRAY}">{html.escape(row["allocator"])}</text>')
+        if baseline or r % 2 == 1:
+            rects.append(f'<rect x="{left - 6}" y="{y - 17}" width="{width - 2 * left + 12}" '
+                         f'height="{row_h}" fill="{BAND if baseline else ZEBRA}"/>')
+        weight = ' font-weight="bold"' if baseline else ""
+        texts.append(f'<text x="{left}" y="{y + 5}" font-size="12"{weight} '
+                     f'fill="{TEXT if baseline else GRAY}">{html.escape(row["allocator"])}</text>')
         for i, plat in enumerate(platforms):
-            cell = row["platforms"][plat]
-            cx = col_alloc + 16 + i * col_plat
-            if cell["state"] == "build":
-                out.append(f'<text x="{cx}" y="{y + 6}" font-size="12" fill="{RED}">build \u2717</text>')
-                continue
-            if cell["state"] == "infra":
-                out.append(f'<text x="{cx}" y="{y + 6}" font-size="12" fill="{AMBER}">infra \u2717</text>')
-                continue
-            parts = bench_summary(cell) + conf_summary(cell)
-            if not parts:
-                out.append(f'<text x="{cx}" y="{y + 6}" font-size="12" fill="{GRAY}">no data</text>')
-                continue
-            lx = cx
-            for j, (kind, txt) in enumerate(parts):
-                color = {"ok": GREEN, "bad": RED, "gray": GRAY}[kind]
-                out.append(f'<text x="{lx}" y="{y + (6 if j < 2 else 22)}" font-size="12" '
-                           f'fill="{color}">{html.escape(txt)}</text>')
-                lx += (len(txt) + 2) * 7.2
-    out.append(f'<text x="16" y="{height - 10}" font-size="10" fill="{GRAY}">'
-               f'{html.escape(run_meta["url"])} \u00b7 \u2717 = failed \u00b7 -n = suppressed for this allocator</text>')
-    out.append("</svg>")
-    return "\n".join(out) + "\n"
+            conf_bg, bench_bg, conf, bench = parts(row["platforms"][plat])
+            cx = gx(i)
+            for bg, bx0, bw in ((conf_bg, cx, w_conf),
+                                (bench_bg, cx + w_conf + gap, w_bench)):
+                if bg:
+                    rects.append(f'<rect x="{bx0}" y="{y - 9}" width="{bw}" '
+                                 f'height="{row_h - 4}" rx="3" fill="{bg}"/>')
+            for anchor, (txt, color) in ((cx + w_conf / 2, conf),
+                                         (cx + w_conf + gap + w_bench / 2, bench)):
+                texts.append(f'<text x="{anchor}" y="{y + 5}" font-size="12" fill="{color}" '
+                             f'text-anchor="middle">{html.escape(txt)}</text>')
+
+    for i in range(1, len(platforms)):
+        sx = gx(i) - 10
+        rects.append(f'<line x1="{sx}" y1="{top - 34}" x2="{sx}" y2="{bottom}" '
+                     f'stroke="{SEP}" stroke-width="1"/>')
+
+    legend = "cells: passed/skipped/failed \u00b7 red = failures \u00b7 details: ci-status.md"
+    if len(legend) * 6.0 > width - 28:
+        legend = "cells: passed/skipped/failed \u00b7 red = failures"
+    texts.append(f'<text x="{left}" y="{height - 16}" font-size="10" fill="{GRAY}">{legend}</text>')
+    return "\n".join(rects + texts) + "\n</svg>\n"
 
 
 def render_md(table, platforms, run_meta):
