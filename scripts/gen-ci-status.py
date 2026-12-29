@@ -62,10 +62,12 @@ def compute(allocators, platforms, rows, run_meta):
     for r in rows:
         key = (r["platform"], r["allocator"])
         c = cells.setdefault(key, {"phase": None, "tests": {}, "seconds": {},
-                                   "reasons": {}, "exit": "", "head": "", "run": ""})
+                                   "reasons": {}, "exit": "", "head": "", "run": "",
+                                   "job_reason": ""})
         if r["test"] == "(job)":
             c["phase"] = r["outcome"]
             c["exit"] = r["exit"]
+            c["job_reason"] = r["reason"]
         else:
             c["tests"][r["test"]] = r["outcome"]
             if r["seconds"]:
@@ -84,6 +86,9 @@ def compute(allocators, platforms, rows, run_meta):
                 continue
             if c["phase"] == "build":
                 row["platforms"][plat] = {"state": "build"}
+                continue
+            if c["phase"] == "lib":
+                row["platforms"][plat] = {"state": "lib", "job_reason": c["job_reason"]}
                 continue
             bench = {t: o for t, o in c["tests"].items() if not t.startswith("conf:")}
             conf = {t: o for t, o in c["tests"].items() if t.startswith("conf:")}
@@ -128,6 +133,8 @@ def render_svg(table, platforms, run_meta):
         dash = ("\u2014", GRAY)
         if cell["state"] == "build":
             return None, RED_BG, dash, ("build \u2717", RED)
+        if cell["state"] == "lib":
+            return None, RED_BG, dash, ("lib \u2717", RED)
         if cell["state"] == "infra":
             return None, AMBER_BG, dash, ("infra \u2717", AMBER)
         n_ok, n_bad, n_sup = (len(cell["bench_ok"]), len(cell["bench_bad"]),
@@ -214,6 +221,9 @@ def render_md(table, platforms, run_meta):
             alloc = row["allocator"]
             if cell["state"] == "build":
                 out.append(f"| {alloc} | build \u2717 | | | |")
+                continue
+            if cell["state"] == "lib":
+                out.append(f"| {alloc} | lib \u2717 | | {cell.get('job_reason', '')} | |")
                 continue
             if cell["state"] == "infra":
                 out.append(f"| {alloc} | infra \u2717 | | | |")

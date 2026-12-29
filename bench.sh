@@ -284,6 +284,12 @@ function alloc_fail_reason {  # <path> :print why an allocator library is not in
   fi
 }
 
+function tsv_record {  # <test> <alloc> <outcome> <seconds> <reason>  :append one outcome row when --tsv is active
+  if test -n "$tsvfile"; then
+    printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" >> "$tsvfile"
+  fi
+}
+
 function list_installed {  # print all allocators whose library exists
                            # (only a file check here; the LD_PRELOAD probe in
                            # alloc_is_installed would be too slow for --help)
@@ -593,6 +599,10 @@ if [ ! -z "$tests_exclude" ]; then
   echo "(excluded tests: $tests_exclude)"
 fi
 
+if test -n "$tsvfile"; then
+  : > "$tsvfile" || { warning "cannot write the tsv record $tsvfile"; tsvfile=""; }
+fi
+
 # --------------------------------------------------------------------
 # Validate the selection (point of use): report every requested
 # allocator that is not installable and every selected test whose
@@ -605,11 +615,15 @@ for alloc in $alloc_requested; do
     case " $alloc_reported " in *" $alloc "*) continue;; esac
     alloc_reported="$alloc_reported $alloc"
     echo "error: allocator '$alloc' requested but not available:"
-    alloc_fail_reason "$(get_so_path "$alloc")"
+    reason_full=$(alloc_fail_reason "$(get_so_path "$alloc")")
+    echo "$reason_full"
+    reason=$(echo "$reason_full" | sed 's/^[[:space:]]*//' | { grep -v ':$' || true; } | head -n1)
+    test -n "$reason" || reason=$(echo "$reason_full" | head -n1 | sed 's/^[[:space:]]*//; s/:$//')
+    tsv_record "(job)" "$alloc" lib "" "lib$alloc.so: $reason"
   fi
 done
 if test -n "$alloc_reported"; then
-  exit 1
+  exit 3
 fi
 
 function test_prereq_missing {  # <test> :print the missing artifacts of a selected test
@@ -674,9 +688,6 @@ fi
 readonly resdir="$curdir/../results"
 mkdir -p "$resdir"
 readonly benchres="$resdir/benchres.csv"
-if test -n "$tsvfile"; then
-  : > "$tsvfile" || { warning "cannot write the tsv record $tsvfile"; tsvfile=""; }
-fi
 
 procsx2=$((procs * 2))
 procsx4=$((procs * 4))
@@ -696,12 +707,6 @@ function kill_job_tree { # kill <pid> and its children (e.g. a redis server runn
     kill -9 "$p" 2>/dev/null
   done
   kill -9 "$1" 2>/dev/null
-}
-
-function tsv_record {  # <test> <alloc> <outcome> <seconds> <reason>  :append one outcome row when --tsv is active
-  if test -n "$tsvfile"; then
-    printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" >> "$tsvfile"
-  fi
 }
 
 function record_fail {  # <test> <alloc> <reason>  :register a failed run in the summary list and the tsv record
