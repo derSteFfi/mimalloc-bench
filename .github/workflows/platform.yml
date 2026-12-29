@@ -142,7 +142,7 @@ jobs:
       matrix:
         allocator: [sys, dh, ff, fg, gd, hd, hm, hml, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
       fail-fast: false
-    name: ${{ matrix.allocator }} - build and benchmark
+    name: benchmark ${{ matrix.allocator }}
     container:
       image: ${{ needs.build-env-image.outputs.image }}
       credentials:
