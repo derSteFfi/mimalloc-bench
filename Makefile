@@ -228,7 +228,6 @@ else
 hm_ENV=CONFIG_NATIVE=false CONFIG_WERROR=false VARIANT=default
 hml_ENV=CONFIG_NATIVE=false CONFIG_WERROR=false VARIANT=light
 endif
-.PHONY: out/allocs/libhm.$(EXTSO) out/allocs/libhml.$(EXTSO)
 out/allocs/libhm.$(EXTSO): extern/hm/.unpacked | out/allocs
 	make -C extern/hm $(hm_ENV) -j$(PROCS)
 	cp extern/hm/out/libhardened_malloc.$(EXTSO) $@
