@@ -38,6 +38,16 @@ def parse_matrix(workflows_dir):
     return allocators, platforms
 
 
+def is_patched(alloc):
+    """true if the alloc carries one of our patches (patches/<name>.patch);
+    nomesh is mesh's unmeshed build and hml is hm's light one, so each is
+    patched whenever its base is"""
+    pdir = os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                        os.pardir, "patches")
+    alloc = {"nomesh": "mesh", "hml": "hm"}.get(alloc, alloc)
+    return os.path.exists(os.path.join(pdir, alloc + ".patch"))
+
+
 def read_rows(status_dir):
     rows = []
     for name in sorted(os.listdir(status_dir)):
@@ -178,8 +188,9 @@ def render_svg(table, platforms, run_meta):
             rects.append(f'<rect x="{left - 6}" y="{y - 17}" width="{width - 2 * left + 12}" '
                          f'height="{row_h}" fill="{BAND if baseline else ZEBRA}"/>')
         weight = ' font-weight="bold"' if baseline else ""
+        label = row["allocator"] + ("*" if is_patched(row["allocator"]) else "")
         texts.append(f'<text x="{left}" y="{y + 5}" font-size="12"{weight} '
-                     f'fill="{TEXT if baseline else GRAY}">{html.escape(row["allocator"])}</text>')
+                     f'fill="{TEXT if baseline else GRAY}">{html.escape(label)}</text>')
         for i, plat in enumerate(platforms):
             conf_bg, bench_bg, conf, bench = parts(row["platforms"][plat])
             cx = gx(i)
@@ -198,9 +209,14 @@ def render_svg(table, platforms, run_meta):
         rects.append(f'<line x1="{sx}" y1="{top - 34}" x2="{sx}" y2="{bottom}" '
                      f'stroke="{SEP}" stroke-width="1"/>')
 
+    any_patched = any(is_patched(row["allocator"]) for row in table)
     legend = "cells: passed/skipped/failed \u00b7 red = failures \u00b7 details: ci-status.md"
+    if any_patched:
+        legend += " \u00b7 * = our patch"
     if len(legend) * 6.0 > width - 28:
         legend = "cells: passed/skipped/failed \u00b7 red = failures"
+        if any_patched:
+            legend += " \u00b7 * = our patch"
     texts.append(f'<text x="{left}" y="{height - 16}" font-size="10" fill="{GRAY}">{legend}</text>')
     return "\n".join(rects + texts) + "\n</svg>\n"
 
@@ -212,13 +228,16 @@ def render_md(table, platforms, run_meta):
            "",
            "`sys` is the plumbing baseline: its failure (and only its failure) "
            "turns a CI run red. Every other allocator is data, not gating.",
+           "",
+           "`alloc*` carries one of our patches on the pinned upstream version "
+           "(see `patches/`).",
            ""]
     for plat in platforms:
         out += [f"## {plat}", "", "| allocator | bench | conformance | failures | suppressed |",
                 "|---|---|---|---|---|"]
         for row in table:
             cell = row["platforms"][plat]
-            alloc = row["allocator"]
+            alloc = row["allocator"] + ("*" if is_patched(row["allocator"]) else "")
             if cell["state"] == "build":
                 out.append(f"| {alloc} | build \u2717 | | | |")
                 continue
