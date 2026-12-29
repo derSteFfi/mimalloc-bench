@@ -3,13 +3,12 @@
 #include "common.h"
 
 int main(void) {
-  Dl_info info;
-  if (dladdr((void *)aligned_alloc, &info) == 0) {
-    CONF_SKIP("aligned_alloc symbol origin unknown");
-  }
-  const char *lib = info.dli_fname ? info.dli_fname : "";
-  if (strstr(lib, "libc.so") != NULL || strstr(lib, "libc-") != NULL) {
+  int origin = interposed_by_allocator("aligned_alloc");
+  if (origin == 0) {
     CONF_SKIP("aligned_alloc comes from libc, not the allocator");
+  }
+  if (origin == 2) {
+    CONF_FAIL("allocator does not interpose aligned_alloc (libc fallback is unsafe with interposed malloc/free)");
   }
   static const size_t aligns[] = { 8, 64, 256, 4096 };
   for (size_t i = 0; i < sizeof(aligns) / sizeof(aligns[0]); i++) {

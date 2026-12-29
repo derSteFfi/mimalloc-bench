@@ -5,13 +5,12 @@
 extern void *reallocarray(void *, size_t, size_t);
 
 int main(void) {
-  Dl_info info;
-  if (dladdr((void *)reallocarray, &info) == 0) {
-    CONF_SKIP("reallocarray symbol origin unknown");
-  }
-  const char *lib = info.dli_fname ? info.dli_fname : "";
-  if (strstr(lib, "libc.so") != NULL || strstr(lib, "libc-") != NULL) {
+  int origin = interposed_by_allocator("reallocarray");
+  if (origin == 0) {
     CONF_SKIP("reallocarray comes from libc, not the allocator");
+  }
+  if (origin == 2) {
+    CONF_FAIL("allocator does not interpose reallocarray");
   }
   void *p = reallocarray(NULL, 10, 64);
   CONF_CHECK(p != NULL, "reallocarray(NULL, 10, 64) did not allocate");

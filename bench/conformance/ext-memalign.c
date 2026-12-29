@@ -5,13 +5,12 @@
 extern void *memalign(size_t, size_t);
 
 int main(void) {
-  Dl_info info;
-  if (dladdr((void *)memalign, &info) == 0) {
-    CONF_SKIP("memalign symbol origin unknown");
-  }
-  const char *lib = info.dli_fname ? info.dli_fname : "";
-  if (strstr(lib, "libc.so") != NULL || strstr(lib, "libc-") != NULL) {
+  int origin = interposed_by_allocator("memalign");
+  if (origin == 0) {
     CONF_SKIP("memalign comes from libc, not the allocator");
+  }
+  if (origin == 2) {
+    CONF_FAIL("allocator does not interpose memalign (libc fallback is unsafe with interposed malloc/free)");
   }
   static const size_t aligns[] = { 16, 64, 256, 4096 };
   for (size_t i = 0; i < sizeof(aligns) / sizeof(aligns[0]); i++) {
