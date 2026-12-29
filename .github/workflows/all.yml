@@ -62,8 +62,8 @@ jobs:
             test -f "gen/$f" || { echo "missing gen/$f"; exit 1; }
             b=$(git hash-object -w "gen/$f")
             printf '100644 blob %s\t%s\n' "$b" "$f"
-          done | git mktree > /tmp/status-tree
-          t=$(git mktree < /tmp/status-tree)
+          done > /tmp/status-list
+          t=$(git mktree < /tmp/status-list)
           git fetch origin ci-data 2>/dev/null || true
           if test "$(git rev-parse -q --verify origin/ci-data^{tree} 2>/dev/null)" = "$t"; then
             echo "status unchanged - nothing to publish"
