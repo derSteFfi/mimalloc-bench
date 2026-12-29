@@ -26,7 +26,7 @@ SHA256SUM_FLAGS=-c -s
 endif
 
 BENCHMARKS_EXTERN=lean linux lua mathlib redis rocksdb
-ALLOCS = dh ff fg gd hd hm iso je kp lf lp lt mesh mi mi2 mi3 mng nomesh rmalloc rp s sc scudo sg sm sn tbb tc tcg yal
+ALLOCS = dh ff fg gd hd hm hml iso je kp lf lp lt mesh mi mi2 mi3 mng nomesh rmalloc rp s sc scudo sg sm sn tbb tc tcg yal
 PDFDOC=out/bench/large.pdf
 
 ########################################################################

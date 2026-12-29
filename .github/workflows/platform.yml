@@ -140,7 +140,7 @@ jobs:
     needs: [build-env-image, build-benchmarks]
     strategy:
       matrix:
-        allocator: [sys, dh, ff, fg, gd, hd, hm, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
+        allocator: [sys, dh, ff, fg, gd, hd, hm, hml, iso, je, kp, lf, lp, lt, mesh, mng, mi, mi2, mi3, nomesh, rp, scudo, s, sm, sn, sg, tbb, tc, yal, tcg]
       fail-fast: false
     name: ${{ matrix.allocator }} - build and benchmark
     container:
