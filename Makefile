@@ -144,6 +144,7 @@ lt_PATCH=lt.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
 pa_PATCH=pa.patch
+sc_PATCH=sc.patch
 rocksdb_PATCH=rocksdb.patch
 sm_PATCH=sm.patch
 tcg_PATCH=tcg.patch
@@ -382,7 +383,7 @@ out/allocs/libsc.$(EXTSO): extern/sc/Makefile | out/allocs
 extern/sc/Makefile: extern/sc/tools/gyp
 	cd $(@D) && tools/gyp --depth=. scalloc.gyp
 
-extern/sc/tools/gyp: extern/sc/.unpacked
+extern/sc/tools/gyp: extern/sc/.patched
 	cd extern/sc && tools/make_deps.sh
 
 #scudo: partial checkout, native clang, in a sub-directory

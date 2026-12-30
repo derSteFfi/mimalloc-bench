@@ -40,7 +40,7 @@ FROM alpine:3.24 AS alpine
 RUN echo "@testing http://nl.alpinelinux.org/alpine/edge/testing" >> /etc/apk/repositories
 RUN apk update
 RUN apk add --no-cache bash
-RUN apk update && apk add -q clang lld ninja gn llvm unzip dos2unix bc gmp-dev cmake python3 ruby \
+RUN apk update && apk add -q clang lld ninja gn llvm unzip dos2unix bc gmp-dev cmake python3 py3-six ruby \
   automake gawk samurai libtool git build-base linux-headers autoconf \
   sed ghostscript libatomic gflags-dev readline-dev snappy-dev cargo \
   flex bison elfutils-dev tar zstd
