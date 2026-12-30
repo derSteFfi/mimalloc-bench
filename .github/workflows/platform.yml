@@ -162,6 +162,13 @@ jobs:
       - name: Raise vm.max_map_count for the benchmarks
         run: echo 1048576 > /proc/sys/vm/max_map_count
 
+      # scalloc reserves a huge virtual arena and aborts at init unless the
+      # kernel runs overcommit_memory=1 (its README's stated requirement);
+      # runner hosts ship stricter accounting, so its LD_PRELOAD probe died
+      # with "initial mmap of arena failed" on every platform
+      - name: Allow memory overcommit for the benchmarks
+        run: echo 1 > /proc/sys/vm/overcommit_memory
+
       - name: Restore the benchmark build state
         id: benchbuild
         uses: actions/cache/restore@v6
