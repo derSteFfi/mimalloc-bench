@@ -3,7 +3,8 @@
 #include <pthread.h>
 #include <stdatomic.h>
 
-enum { THREADS = 4, ROUNDS = 5000 };
+constexpr int THREADS = 4;
+constexpr int ROUNDS = 5000;
 
 static atomic_int alloc_failed;
 static atomic_int corrupt;

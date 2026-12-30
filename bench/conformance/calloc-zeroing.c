@@ -1,10 +1,10 @@
 #include "common.h"
 
 int main(void) {
-  enum { N = 8192 };
+  constexpr size_t N = 8192;
   unsigned char *p = calloc(64, 128);
   CONF_CHECK(p != NULL, "calloc returned NULL for a moderate size");
-  for (int i = 0; i < N; i++) {
+  for (size_t i = 0; i < N; i++) {
     CONF_CHECK(p[i] == 0, "calloc memory is not zeroed");
   }
   free(p);
