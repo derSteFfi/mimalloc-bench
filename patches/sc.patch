@@ -1,0 +1,12 @@
+--- a/src/platform/override_gcc_weak.h
++++ b/src/platform/override_gcc_weak.h
+@@ -6,7 +6,9 @@
+ #define SCALLOC_OVERRIDE_GCC_WEAK_H_
+ 
+ #include <stddef.h>  // size_t
++#if __has_include(<sys/cdefs.h>)
+ #include <sys/cdefs.h>  // __THROW
++#endif
+ 
+ #include "glue.h"
+ #include "platform/globals.h"
