@@ -65,7 +65,7 @@ CONF_BINS := $(patsubst bench/conformance/%.c,out/bench/conformance/%,$(wildcard
 conformance: $(CONF_BINS)
 out/bench/conformance/%: bench/conformance/%.c
 	mkdir -p $(@D)
-	$(CC) -O2 -fno-builtin -pthread -o $@ $< -ldl
+	$(CC) -std=gnu2x -O2 -fno-builtin -U_FORTIFY_SOURCE -pthread -o $@ $< -ldl
 
 benchmarks: conformance bench/CMakeLists.txt bench/shbench/sh6bench-new.c bench/shbench/sh8bench-new.c $(PDFDOC)
 	cmake -B out/bench -S bench
