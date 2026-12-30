@@ -26,7 +26,7 @@ SHA256SUM_FLAGS=-c -s
 endif
 
 BENCHMARKS_EXTERN=lean linux lua mathlib redis rocksdb
-ALLOCS = dh ff fg gd hd hm hml iso je kp lf lp lt mesh mi mi2 mi3 mng nomesh rmalloc rp s sc scudo sg sm sn tbb tc tcg yal
+ALLOCS = dh ff fg gd hd hm hml iso je kp lf lp lt mesh mi mi2 mi3 mng nomesh pa rmalloc rp s sc scudo sg sm sn tbb tc tcg yal
 PDFDOC=out/bench/large.pdf
 
 ########################################################################
@@ -143,12 +143,15 @@ lean_PATCH=lean.patch
 lt_PATCH=lt.patch
 mesh_PATCH=mesh.patch
 mng_PATCH=mng.patch
+pa_PATCH=pa.patch
 rocksdb_PATCH=rocksdb.patch
 sm_PATCH=sm.patch
 tcg_PATCH=tcg.patch
 yal_PATCH=yal.patch
 
 dh_TAR_FLAG=--wildcards --exclude=*/docs --exclude=*/benchmarks --exclude=*/src/{exterminator,local,replicated}
+#pa: chromium +archive tarball is root-level - undo the generic strip
+pa_TAR_FLAG=--strip-components=0
 sm_TAR_FLAG=--wildcards --exclude=*/{.junk,benchmarks,coverage,debug,doc,other-mallocs,paper,short-talk,talk,tests,tools}
 
 define parse_version =
@@ -163,9 +166,10 @@ $(foreach sec,afl archeap villoc heaphopper,$(eval $(call parse_version,$(sec)))
 
 label_of = $($(1)_LABEL)
 
-projects := $(filter-out lp scudo nomesh hml,$(ALLOCS) $(BENCHMARKS_EXTERN)) afl archeap villoc heaphopper
+projects := $(filter-out lp scudo nomesh pa hml,$(ALLOCS) $(BENCHMARKS_EXTERN)) afl archeap villoc heaphopper
 archives := $(foreach project,$(projects),archives/$(project)-$($(project)_LABEL).tar.gz)
 clones := $(foreach project,lp scudo,archives/$(project)-$($(project)_LABEL).clone)
+pa_archive := archives/pa-$(pa_LABEL).tar.gz
 
 $(archives): archives/%.tar.gz:
 	mkdir -p $(@D)
@@ -176,7 +180,8 @@ $(clones): archives/%.clone:
 	mkdir -p $(@D)
 	echo $* > $@
 
-download-archives: $(archives)
+#pa: fetched by its own override rule (+archive URL form)
+download-archives: $(archives) $(pa_archive)
 
 extern/%/.unpacked: archives/%-$$(call label_of,$$*).tar.gz
 	mkdir -p $(@D)
@@ -189,7 +194,7 @@ extern/%/.patched: extern/%/.unpacked patches/$$($$*_PATCH)
 	echo "$($*_PATCH)" > $@
 
 clean-archives:
-	rm -f $(filter-out $(archives) $(clones),$(wildcard archives/*))
+	rm -f $(filter-out $(archives) $(clones) $(pa_archive),$(wildcard archives/*))
 
 ########################################################################
 # ALLOCS: nontrivial cases
@@ -328,6 +333,17 @@ out/allocs/libnomesh.$(EXTSO): archives/mesh-$(mesh_LABEL).tar.gz | out/allocs
 	#mesh: heap_layers is an undeclared include dependency (ExternalProject)
 	cmake --build extern/nomesh/out --target heap_layers mesh -j1
 	cp extern/nomesh/build/lib/libmesh.$(EXTSO) $@
+
+#pa: googlesource +archive URL form - the generic /archive/ shape does not fit
+$(pa_archive):
+	mkdir -p $(@D)
+	wget --no-verbose -O $@.part $(pa_URL)/+archive/$(pa_VERSION).tar.gz
+	mv -f $@.part $@ || { rm -f $@.part; false; }
+
+out/allocs/libpa.$(EXTSO): extern/pa/.$(if $(pa_PATCH),patched,unpacked) | out/allocs
+	cd extern/pa && gn gen out/pa --args='is_component_build=false use_allocator_shim=true use_partition_alloc_as_malloc=true'
+	ninja -C extern/pa/out/pa -j$(PROCS)
+	clang++ -shared -o $@ -Wl,--whole-archive $$(find extern/pa/out/pa -maxdepth 1 -name '*.a' | sort | tr '\n' ' ') -Wl,--no-whole-archive -lpthread -ldl
 
 #mng: make
 out/allocs/libmng.$(EXTSO): extern/mng/.patched | out/allocs
