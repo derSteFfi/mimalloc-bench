@@ -163,7 +163,7 @@ $(foreach sec,afl archeap villoc heaphopper,$(eval $(call parse_version,$(sec)))
 
 label_of = $($(1)_LABEL)
 
-projects := $(filter-out lp scudo nomesh,$(ALLOCS) $(BENCHMARKS_EXTERN)) afl archeap villoc heaphopper
+projects := $(filter-out lp scudo nomesh hml,$(ALLOCS) $(BENCHMARKS_EXTERN)) afl archeap villoc heaphopper
 archives := $(foreach project,$(projects),archives/$(project)-$($(project)_LABEL).tar.gz)
 clones := $(foreach project,lp scudo,archives/$(project)-$($(project)_LABEL).clone)
 
