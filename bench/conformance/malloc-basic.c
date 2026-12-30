@@ -1,7 +1,7 @@
 #include "common.h"
 
 int main(void) {
-  enum { N = 7 };
+  constexpr int N = 7;
   static const size_t sizes[N] = { 1, 8, 24, 100, 4096, 65536, 1 << 20 };
   for (int i = 0; i < N; i++) {
     unsigned char *p = malloc(sizes[i]);
