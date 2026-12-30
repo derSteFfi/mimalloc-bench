@@ -25,8 +25,14 @@ exploitation events into PoC C code. Works on any preloaded `.so`, so
 the libraries in `out/allocs/` plug in as-is.
 
 ```
-security/run-archeap.sh <alloc|path/to/lib.so> [<budget-seconds>] [-o <outdir>]
+security/run-archeap.sh <alloc|path/to/lib.so> [<budget-seconds>] [-o <outdir>] [-j <instances>]
 ```
+
+One AFL++ instance runs per core by default: a `-M` master plus `-S`
+secondaries with staggered power schedules, synchronized through the
+shared output directory. `-j <n>` sets the instance count explicitly.
+Stats and crashes are collected across instances
+(`fuzzer_stats.<instance>` per instance, `fuzzer_stats` = master).
 
 The published ArcHeap image is ubuntu 16.04 and cannot load current
 allocator libraries, so the lane does not use it: `make
