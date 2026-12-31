@@ -216,73 +216,94 @@ function get_so_path () { # <alloc> : name of alloc to look up in alloc_libs
   done
 }
 
-function alloc_is_installed { # <path> : path to .$extso-file
+function alloc_is_installed { # <path> <name> :verify the allocator library runs
   if [ ! -f "$1" ]; then
+    alloc_fail_reason "$2" "the library file is missing: $1"
     return 1
   fi
   # macos ignores a broken DYLD_INSERT_LIBRARIES silently and has no /proc
   if test -n "$darwin"; then
     return 0
   fi
-  local wrap=""
+  local wrap="" status=0 sig=0 signame="" reason=""
   test -n "$timeout_cmd" && wrap="$timeout_cmd -k 10s 10s"
   err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
-  if [ "$?" -ne 0 ]; then
+  status=$?
+  if [ "$status" -ne 0 ]; then
     echo "failed to LD_PRELOAD a selected allocator: $1"
     test -n "$err" && echo "$err"
+    if test "$status" -gt 128; then
+      sig=$((status - 128))
+      signame=$(kill -l "$sig" 2>/dev/null)
+      case "$signame" in
+        ''|*[!A-Za-z]*) signame="";;
+        SIG*) ;;
+        ?*) signame="SIG$signame";;
+      esac
+    fi
+    if test -n "$signame"; then
+      echo "  the probe process was killed by $signame, status $status, while the library was loaded:"
+      case "$signame" in
+        SIGABRT) echo "    the library's init aborted itself";;
+        SIGKILL) echo "    usually the kernel's oom killer, a memory limit or a sandbox - check dmesg";;
+        SIGSEGV) echo "    the library's init crashed";;
+      esac
+      reason="killed by $signame while loading"
+      test -n "$err" && echo "$err" | sed 's/^/    /'
+    elif [ "$status" -eq 124 ]; then
+      echo "  the probe hung while the library was loaded and was terminated, status $status"
+      reason="hung while loading"
+      test -n "$err" && echo "$err" | sed 's/^/    /'
+    elif test -n "$err"; then
+      echo "  the probe run reported:"
+      echo "$err" | sed 's/^/    /'
+      reason="the loader rejected the library"
+    else
+      echo "  the probe found no loader error and the library did not show up in /proc/self/maps:"
+      if ! test -r /proc/self/maps; then
+        echo "    /proc/self/maps is not readable - the probe cannot verify the load"
+        reason="/proc/self/maps is not readable"
+      else
+        err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" /bin/true 2>&1)
+        status=$?
+        if [ "$status" -eq 0 ]; then
+          echo "    a plain LD_PRELOAD of the library succeeds - the maps check is what failed"
+          reason="the load check failed although the library preloads"
+        else
+          echo "    a plain LD_PRELOAD of the library fails as well (status $status):"
+          test -n "$err" && echo "$err" | sed 's/^/      /'
+          reason="the loader rejected the library"
+        fi
+      fi
+    fi
+    alloc_fail_reason "$2" "$reason"
+    return 1
+  fi
+  # the load probe passes; now verify the library actually interposes
+  # malloc and free: it can map cleanly while exporting neither, and
+  # every allocation then silently goes to libc
+  if test ! -x "$outdir/probe/interpose-probe"; then
+    mkdir -p "$outdir/probe"
+    if ! cc -O2 -o "$outdir/probe/interpose-probe" "$benchdir/interpose-probe.c" -ldl; then
+      echo "  the interposition probe could not be built - cannot verify that $1 interposes malloc/free"
+      alloc_fail_reason "$2" "the interposition probe could not be built"
+      return 1
+    fi
+  fi
+  err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" "$outdir/probe/interpose-probe" "$1" 2>&1 >/dev/null)
+  if [ "$?" -ne 0 ]; then
+    echo "the allocator library does not interpose malloc/free: $1"
+    test -n "$err" && echo "  $err"
+    alloc_fail_reason "$2" "does not interpose malloc/free"
     return 1
   fi
   return 0
 }
 
-function alloc_fail_reason {  # <path> :print why an allocator library is not installable
-  if [ ! -f "$1" ]; then
-    echo "  the library file is missing: $1"
-    return
-  fi
-  local wrap="" status=0 sig=0 signame=""
-  test -n "$timeout_cmd" && wrap="$timeout_cmd -k 10s 10s"
-  err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" sh -c "grep -qF \"${1##*/}\" /proc/self/maps" 2>&1 >/dev/null)
-  status=$?
-  if test "$status" -gt 128; then
-    sig=$((status - 128))
-    signame=$(kill -l "$sig" 2>/dev/null)
-    case "$signame" in
-      ''|*[!A-Za-z]*) signame="";;
-      SIG*) ;;
-      ?*) signame="SIG$signame";;
-    esac
-  fi
-  if [ "$status" -eq 0 ]; then
-    echo "  the LD_PRELOAD probe passes on re-check (transient failure?)"
-  elif test -n "$signame"; then
-    echo "  the probe process was killed by $signame, status $status, while the library was loaded:"
-    case "$signame" in
-      SIGABRT) echo "    the library's init aborted itself";;
-      SIGKILL) echo "    usually the kernel's oom killer, a memory limit or a sandbox - check dmesg";;
-      SIGSEGV) echo "    the library's init crashed";;
-    esac
-    test -n "$err" && echo "$err" | sed 's/^/    /'
-  elif [ "$status" -eq 124 ]; then
-    echo "  the probe hung while the library was loaded and was terminated, status $status"
-    test -n "$err" && echo "$err" | sed 's/^/    /'
-  elif test -n "$err"; then
-    echo "  the probe run reported:"
-    echo "$err" | sed 's/^/    /'
-  else
-    echo "  the probe found no loader error and the library did not show up in /proc/self/maps:"
-    if ! test -r /proc/self/maps; then
-      echo "    /proc/self/maps is not readable - the probe cannot verify the load"
-    fi
-    err=$($wrap env LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$lib_tbb_dir" LD_PRELOAD="$1" /bin/true 2>&1)
-    status=$?
-    if [ "$status" -eq 0 ]; then
-      echo "    a plain LD_PRELOAD of the library succeeds - the maps check is what failed"
-    else
-      echo "    a plain LD_PRELOAD of the library fails as well (status $status):"
-      test -n "$err" && echo "$err" | sed 's/^/      /'
-    fi
-  fi
+function alloc_fail_reason {  # <allocator> <reason>  :report an allocator requested but not available
+  echo "error: allocator '$1' requested but not available:"
+  echo "  $2"
+  tsv_record "(job)" "$1" lib "" "lib$1.so: $2"
 }
 
 function tsv_record {  # <test> <alloc> <outcome> <seconds> <reason>  :append one outcome row when --tsv is active
@@ -310,26 +331,24 @@ function alloc_run_add {  # <allocator>   :add to runnable
     alloc_run="$alloc_run $1"
     return
   fi
-  if alloc_is_installed $(get_so_path "$1"); then
+  if alloc_is_installed $(get_so_path "$1") "$1"; then
     alloc_run="$alloc_run $1"
   fi
 }
 
-function alloc_run_remove {   # <allocator>  :remove from runnables
-  alloc_run_old="$alloc_run"
-  alloc_run=""
-  for s in $alloc_run_old; do
-    if [ "$s" != "$1" ]; then
-      alloc_run_add "$s"
-    fi
-  done
-}
-
-function alloc_run_add_remove { # <allocator> <add?> 
+function alloc_requested_add_remove { # <allocator> <add?>   :maintain the selection list
   if test "$2" = "1"; then
-    alloc_run_add "$1"
+    if ! contains "$alloc_requested" "$1"; then
+      alloc_requested="$alloc_requested $1"
+    fi
   else
-    alloc_run_remove "$1"
+    alloc_requested_old="$alloc_requested"
+    alloc_requested=""
+    for s in $alloc_requested_old; do
+      if [ "$s" != "$1" ]; then
+        alloc_requested="$alloc_requested $s"
+      fi
+    done
   fi
 }
 
@@ -387,7 +406,7 @@ function read_external_allocators_from_file { # file
     if [[ $LINE =~ $REGEXP ]]; then
       echo Adding external allocator: $LINE
       alloc_lib_add ${BASH_REMATCH[1]} ${BASH_REMATCH[2]}
-      alloc_run_add ${BASH_REMATCH[1]}
+      alloc_requested_add_remove ${BASH_REMATCH[1]} 1
     else
       echo "Invalid line in external allocators file: $LINE"
     fi
@@ -421,10 +440,7 @@ while : ; do
   esac
 
   if contains "$alloc_all" "$flag"; then
-    alloc_run_add_remove "$flag" "$flag_arg"
-    if test "$flag_arg" = "1"; then
-      alloc_requested="$alloc_requested $flag"
-    fi
+    alloc_requested_add_remove "$flag" "$flag_arg"
   else
     if contains "$tests_all" "$flag"; then
       tests_run_add_remove "$flag" "$flag_arg"
@@ -432,14 +448,14 @@ while : ; do
       case "$flag" in
         "") break;;
         alla)
-            # use all installed allocators (iterate to maintain order as specified in alloc_all)
+            # use all installed allocators
             for alloc in $alloc_all; do
-              alloc_run_add_remove "$alloc" "$flag_arg"
+              alloc_requested_add_remove "$alloc" "$flag_arg"
             done;;
         allsa)
-            # use all "secure" installed allocators (iterate to maintain order as specified in alloc_secure)
+            # use all "secure" installed allocators
             for alloc in $alloc_secure; do 
-              alloc_run_add_remove "$alloc" "$flag_arg"
+              alloc_requested_add_remove "$alloc" "$flag_arg"
             done;;
         allt)
             for tst in $tests_allt; do
@@ -595,37 +611,18 @@ for tst in $tests_exclude; do
   tests_run_remove "$tst"
 done
 
-echo "allocators: $alloc_run"
-echo "tests     : $tests_run"
-if [ ! -z "$tests_exclude" ]; then
-  echo "(excluded tests: $tests_exclude)"
-fi
-
 if test -n "$tsvfile"; then
   : > "$tsvfile" || { warning "cannot write the tsv record $tsvfile"; tsvfile=""; }
 fi
 
-# --------------------------------------------------------------------
-# Validate the selection (point of use): report every requested
-# allocator that is not installable and every selected test whose
-# artifacts make did not build, before anything runs
-# --------------------------------------------------------------------
-
 for alloc in $alloc_requested; do
-  if ! contains "$alloc_run" "$alloc"; then
-    case "$alloc" in sys) continue;; esac
-    case " $alloc_reported " in *" $alloc "*) continue;; esac
-    alloc_reported="$alloc_reported $alloc"
-    echo "error: allocator '$alloc' requested but not available:"
-    reason_full=$(alloc_fail_reason "$(get_so_path "$alloc")")
-    echo "$reason_full"
-    reason=$(echo "$reason_full" | sed 's/^[[:space:]]*//' | { grep -v ':$' || true; } | head -n1)
-    test -n "$reason" || reason=$(echo "$reason_full" | head -n1 | sed 's/^[[:space:]]*//; s/:$//')
-    tsv_record "(job)" "$alloc" lib "" "lib$alloc.so: $reason"
-  fi
+  alloc_run_add "$alloc"
 done
-if test -n "$alloc_reported"; then
-  exit 3
+
+echo "allocators: $alloc_run"
+echo "tests     : $tests_run"
+if [ ! -z "$tests_exclude" ]; then
+  echo "(excluded tests: $tests_exclude)"
 fi
 
 function test_prereq_missing {  # <test> :print the missing artifacts of a selected test
