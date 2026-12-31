@@ -146,6 +146,7 @@ mng_PATCH=mng.patch
 pa_PATCH=pa.patch
 sc_PATCH=sc.patch
 rocksdb_PATCH=rocksdb.patch
+sg_PATCH=sg.patch
 sm_PATCH=sm.patch
 tcg_PATCH=tcg.patch
 yal_PATCH=yal.patch
