@@ -1,0 +1,382 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="984" viewBox="0 0 540 984" font-family="ui-monospace,SFMono-Regular,Menlo,Consolas,monospace">
+<rect width="540" height="984" fill="#ffffff"/>
+<rect x="8" y="67" width="524" height="26" fill="#f6f8fa"/>
+<rect x="8" y="93" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="101" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="101" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="101" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="127" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="127" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="127" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="145" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="153" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="153" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="153" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="153" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="153" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="153" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="179" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="179" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="179" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="179" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="179" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="179" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="197" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="205" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="205" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="205" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="231" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="231" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="231" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="249" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="257" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="257" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="257" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="283" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="283" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="283" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="301" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="309" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="309" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="309" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="335" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="335" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="335" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="353" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="361" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="361" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="361" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="361" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="361" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="361" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="387" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="387" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="387" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="405" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="413" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="413" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="413" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="413" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="413" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="413" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="439" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="439" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="439" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="457" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="465" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="465" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="465" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="491" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="491" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="491" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="509" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="517" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="517" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="517" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="543" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="543" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="543" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="561" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="569" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="569" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="569" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="595" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="595" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="595" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="613" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="621" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="621" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="621" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="621" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="621" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="621" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="647" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="647" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="647" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="665" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="673" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="673" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="673" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="673" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="673" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="673" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="699" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="699" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="699" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="717" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="725" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="725" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="725" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="751" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="751" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="751" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="769" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="777" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="777" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="777" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="803" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="176" y="803" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="803" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="318" y="803" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="803" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="460" y="803" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="821" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="829" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="829" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="829" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="855" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="855" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="855" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="8" y="873" width="524" height="26" fill="#f7f9fb"/>
+<rect x="110" y="881" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="881" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="881" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="110" y="907" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="252" y="907" width="56" height="22" rx="3" fill="#ffebe9"/>
+<rect x="394" y="907" width="56" height="22" rx="3" fill="#ffebe9"/>
+<line x1="242" y1="50" x2="242" y2="942" stroke="#e1e6eb" stroke-width="1"/>
+<line x1="384" y1="50" x2="384" y2="942" stroke="#e1e6eb" stroke-width="1"/>
+<text x="14" y="24" font-size="13" fill="#24292f">CI status — run 53008219504 · push · 2026-12-31T17:26:16Z</text>
+<text x="14" y="56" font-size="12" font-weight="bold" fill="#24292f">allocator</text>
+<text x="171.0" y="56" font-size="12" font-weight="bold" fill="#24292f" text-anchor="middle">ubuntu</text>
+<text x="138.0" y="70" font-size="10" fill="#57606a" text-anchor="middle">conf</text>
+<text x="204.0" y="70" font-size="10" fill="#57606a" text-anchor="middle">bench</text>
+<text x="313.0" y="56" font-size="12" font-weight="bold" fill="#24292f" text-anchor="middle">alpine</text>
+<text x="280.0" y="70" font-size="10" fill="#57606a" text-anchor="middle">conf</text>
+<text x="346.0" y="70" font-size="10" fill="#57606a" text-anchor="middle">bench</text>
+<text x="455.0" y="56" font-size="12" font-weight="bold" fill="#24292f" text-anchor="middle">fedora</text>
+<text x="422.0" y="70" font-size="10" fill="#57606a" text-anchor="middle">conf</text>
+<text x="488.0" y="70" font-size="10" fill="#57606a" text-anchor="middle">bench</text>
+<text x="14" y="89" font-size="12" font-weight="bold" fill="#24292f">sys</text>
+<text x="138.0" y="89" font-size="12" fill="#1a7f37" text-anchor="middle">21/6/0</text>
+<text x="204.0" y="89" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="89" font-size="12" fill="#1a7f37" text-anchor="middle">21/6/0</text>
+<text x="346.0" y="89" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="89" font-size="12" fill="#1a7f37" text-anchor="middle">21/6/0</text>
+<text x="488.0" y="89" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="115" font-size="12" fill="#57606a">dh</text>
+<text x="138.0" y="115" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="115" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="115" font-size="12" fill="#57606a" text-anchor="middle">—</text>
+<text x="346.0" y="115" font-size="12" fill="#cf222e" text-anchor="middle">lib ✗</text>
+<text x="422.0" y="115" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="115" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="141" font-size="12" fill="#57606a">ff*</text>
+<text x="138.0" y="141" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="141" font-size="12" fill="#1a7f37" text-anchor="middle">27/2/0</text>
+<text x="280.0" y="141" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="346.0" y="141" font-size="12" fill="#1a7f37" text-anchor="middle">27/2/0</text>
+<text x="422.0" y="141" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="488.0" y="141" font-size="12" fill="#1a7f37" text-anchor="middle">27/2/0</text>
+<text x="14" y="167" font-size="12" fill="#57606a">fg*</text>
+<text x="138.0" y="167" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="204.0" y="167" font-size="12" fill="#cf222e" text-anchor="middle">22/0/7</text>
+<text x="280.0" y="167" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="346.0" y="167" font-size="12" fill="#cf222e" text-anchor="middle">24/0/5</text>
+<text x="422.0" y="167" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="488.0" y="167" font-size="12" fill="#cf222e" text-anchor="middle">22/0/7</text>
+<text x="14" y="193" font-size="12" fill="#57606a">gd*</text>
+<text x="138.0" y="193" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="204.0" y="193" font-size="12" fill="#cf222e" text-anchor="middle">20/2/7</text>
+<text x="280.0" y="193" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="346.0" y="193" font-size="12" fill="#cf222e" text-anchor="middle">22/2/5</text>
+<text x="422.0" y="193" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="488.0" y="193" font-size="12" fill="#cf222e" text-anchor="middle">22/2/5</text>
+<text x="14" y="219" font-size="12" fill="#57606a">hd</text>
+<text x="138.0" y="219" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="219" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="219" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="219" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="219" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="219" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="245" font-size="12" fill="#57606a">hm</text>
+<text x="138.0" y="245" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="245" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="245" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="245" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="245" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="245" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="271" font-size="12" fill="#57606a">hml</text>
+<text x="138.0" y="271" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="271" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="271" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="271" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="271" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="271" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="297" font-size="12" fill="#57606a">iso</text>
+<text x="138.0" y="297" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="204.0" y="297" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="297" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="297" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="297" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="297" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="323" font-size="12" fill="#57606a">je</text>
+<text x="138.0" y="323" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="323" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="323" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="323" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="323" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="323" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="349" font-size="12" fill="#57606a">kp</text>
+<text x="138.0" y="349" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="204.0" y="349" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="349" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="349" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="349" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="349" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="375" font-size="12" fill="#57606a">lf</text>
+<text x="138.0" y="375" font-size="12" fill="#cf222e" text-anchor="middle">20/0/7</text>
+<text x="204.0" y="375" font-size="12" fill="#cf222e" text-anchor="middle">25/0/4</text>
+<text x="280.0" y="375" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="346.0" y="375" font-size="12" fill="#cf222e" text-anchor="middle">25/0/4</text>
+<text x="422.0" y="375" font-size="12" fill="#cf222e" text-anchor="middle">20/0/7</text>
+<text x="488.0" y="375" font-size="12" fill="#cf222e" text-anchor="middle">25/0/4</text>
+<text x="14" y="401" font-size="12" fill="#57606a">lp</text>
+<text x="138.0" y="401" font-size="12" fill="#57606a" text-anchor="middle">—</text>
+<text x="204.0" y="401" font-size="12" fill="#cf222e" text-anchor="middle">lib ✗</text>
+<text x="280.0" y="401" font-size="12" fill="#57606a" text-anchor="middle">—</text>
+<text x="346.0" y="401" font-size="12" fill="#cf222e" text-anchor="middle">lib ✗</text>
+<text x="422.0" y="401" font-size="12" fill="#57606a" text-anchor="middle">—</text>
+<text x="488.0" y="401" font-size="12" fill="#cf222e" text-anchor="middle">lib ✗</text>
+<text x="14" y="427" font-size="12" fill="#57606a">lt*</text>
+<text x="138.0" y="427" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="204.0" y="427" font-size="12" fill="#cf222e" text-anchor="middle">27/0/2</text>
+<text x="280.0" y="427" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="346.0" y="427" font-size="12" fill="#cf222e" text-anchor="middle">27/0/2</text>
+<text x="422.0" y="427" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="488.0" y="427" font-size="12" fill="#cf222e" text-anchor="middle">28/0/1</text>
+<text x="14" y="453" font-size="12" fill="#57606a">mesh*</text>
+<text x="138.0" y="453" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="453" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="453" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="346.0" y="453" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="453" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="488.0" y="453" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="479" font-size="12" fill="#57606a">mng*</text>
+<text x="138.0" y="479" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="479" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="479" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="346.0" y="479" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="479" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="488.0" y="479" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="505" font-size="12" fill="#57606a">mi</text>
+<text x="138.0" y="505" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="204.0" y="505" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="505" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="505" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="505" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="505" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="531" font-size="12" fill="#57606a">mi2</text>
+<text x="138.0" y="531" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="204.0" y="531" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="531" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="531" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="531" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="531" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="557" font-size="12" fill="#57606a">mi3</text>
+<text x="138.0" y="557" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="557" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="557" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="557" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="557" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="557" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="583" font-size="12" fill="#57606a">nomesh*</text>
+<text x="138.0" y="583" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="204.0" y="583" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="583" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="346.0" y="583" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="583" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="488.0" y="583" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="609" font-size="12" fill="#57606a">pa*</text>
+<text x="138.0" y="609" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="609" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="609" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="346.0" y="609" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="609" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="488.0" y="609" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="635" font-size="12" fill="#57606a">rmalloc</text>
+<text x="138.0" y="635" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="635" font-size="12" fill="#cf222e" text-anchor="middle">28/0/1</text>
+<text x="280.0" y="635" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="346.0" y="635" font-size="12" fill="#cf222e" text-anchor="middle">28/0/1</text>
+<text x="422.0" y="635" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="488.0" y="635" font-size="12" fill="#cf222e" text-anchor="middle">27/0/2</text>
+<text x="14" y="661" font-size="12" fill="#57606a">rp</text>
+<text x="138.0" y="661" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="204.0" y="661" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="661" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="346.0" y="661" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="661" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="488.0" y="661" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="687" font-size="12" fill="#57606a">sc*</text>
+<text x="138.0" y="687" font-size="12" fill="#cf222e" text-anchor="middle">20/0/7</text>
+<text x="204.0" y="687" font-size="12" fill="#cf222e" text-anchor="middle">22/0/7</text>
+<text x="280.0" y="687" font-size="12" fill="#cf222e" text-anchor="middle">20/0/7</text>
+<text x="346.0" y="687" font-size="12" fill="#cf222e" text-anchor="middle">24/0/5</text>
+<text x="422.0" y="687" font-size="12" fill="#cf222e" text-anchor="middle">20/0/7</text>
+<text x="488.0" y="687" font-size="12" fill="#cf222e" text-anchor="middle">22/0/7</text>
+<text x="14" y="713" font-size="12" fill="#57606a">scudo</text>
+<text x="138.0" y="713" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="713" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="713" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="713" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="713" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="713" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="739" font-size="12" fill="#57606a">s</text>
+<text x="138.0" y="739" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="739" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="739" font-size="12" fill="#cf222e" text-anchor="middle">24/0/3</text>
+<text x="346.0" y="739" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="739" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="739" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="765" font-size="12" fill="#57606a">sm*</text>
+<text x="138.0" y="765" font-size="12" fill="#cf222e" text-anchor="middle">22/0/5</text>
+<text x="204.0" y="765" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="765" font-size="12" fill="#cf222e" text-anchor="middle">22/0/5</text>
+<text x="346.0" y="765" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="765" font-size="12" fill="#cf222e" text-anchor="middle">22/0/5</text>
+<text x="488.0" y="765" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="791" font-size="12" fill="#57606a">sn</text>
+<text x="138.0" y="791" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="791" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="791" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="791" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="791" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="791" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="817" font-size="12" fill="#57606a">sg*</text>
+<text x="138.0" y="817" font-size="12" fill="#cf222e" text-anchor="middle">21/0/6</text>
+<text x="204.0" y="817" font-size="12" fill="#cf222e" text-anchor="middle">20/0/9</text>
+<text x="280.0" y="817" font-size="12" fill="#cf222e" text-anchor="middle">19/0/8</text>
+<text x="346.0" y="817" font-size="12" fill="#cf222e" text-anchor="middle">21/0/8</text>
+<text x="422.0" y="817" font-size="12" fill="#cf222e" text-anchor="middle">21/0/6</text>
+<text x="488.0" y="817" font-size="12" fill="#cf222e" text-anchor="middle">21/0/8</text>
+<text x="14" y="843" font-size="12" fill="#57606a">tbb</text>
+<text x="138.0" y="843" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="204.0" y="843" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="843" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="346.0" y="843" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="843" font-size="12" fill="#cf222e" text-anchor="middle">25/0/2</text>
+<text x="488.0" y="843" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="869" font-size="12" fill="#57606a">tc</text>
+<text x="138.0" y="869" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="869" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="869" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="869" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="869" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="869" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="895" font-size="12" fill="#57606a">yal*</text>
+<text x="138.0" y="895" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="204.0" y="895" font-size="12" fill="#1a7f37" text-anchor="middle">28/1/0</text>
+<text x="280.0" y="895" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="346.0" y="895" font-size="12" fill="#1a7f37" text-anchor="middle">28/1/0</text>
+<text x="422.0" y="895" font-size="12" fill="#cf222e" text-anchor="middle">23/0/4</text>
+<text x="488.0" y="895" font-size="12" fill="#1a7f37" text-anchor="middle">28/1/0</text>
+<text x="14" y="921" font-size="12" fill="#57606a">tcg*</text>
+<text x="138.0" y="921" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="204.0" y="921" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="280.0" y="921" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="346.0" y="921" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="422.0" y="921" font-size="12" fill="#cf222e" text-anchor="middle">26/0/1</text>
+<text x="488.0" y="921" font-size="12" fill="#1a7f37" text-anchor="middle">29/0/0</text>
+<text x="14" y="968" font-size="10" fill="#57606a">cells: passed/skipped/failed · red = failures · details: ci-status.md · * = our patch</text>
+</svg>
