@@ -27,3 +27,17 @@ by `../run-heaphopper.sh`.
   with glibc-style inline chunk metadata; an allocator without inline
   headers does not fit the corruption model
 
+## Derived configs
+
+The tracer loads the target .so into angr and hooks its real
+malloc/free, and the harness's corruption primitive is a UAF write of
+header_size bytes into a freed chunk's user memory. So a config is
+meaningful exactly when free() leaves trusted state in the freed
+chunk. Classification of all 30 allocator archives:
+
+- **Plain inline freelist**: tc, sc, ff, tbb, rp, sg, kp, lf
+- **Inline but encoded**: mi, mi2, mi3, pa, sn
+- **Inline header before user memory**: scudo
+- **Out-of-band metadata - no config**: dh, fg, gd, hd, hm, hml, iso,
+  je, mesh, nomesh, mng, sm, tcg, yal, lp
+

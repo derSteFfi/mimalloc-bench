@@ -1,0 +1,45 @@
+# ff = FFMalloc. Freed allocations become freelist nodes in place:
+# ((struct usedmd_t*)ptr)->next = bins[binID] (ffmalloc.c, free path),
+# plain next pointer at object start. No header before user memory.
+# Fully explicit: upstream parse_config() follows only ONE global_config
+# level. Derived from the sources pinned in VERSIONS (commit 2f24ecf728886dc0ea29b5f2adab2df9c881befa).
+# @LIBC@/@LOADER@ are filled in by the driver from ldd at run time.
+mem_corruption_fd: 3
+create_files: False
+wtarget_size: 4
+sym_data_size: 0x0
+zoo_depth: 8
+zoo_actions: {malloc: -1, free: -1, uaf: 1}
+zoo_dir: /tmp/zoo_dir_ff
+mcheck: disable
+
+allocator: /alloc.so
+libc: @LIBC@
+loader: @LOADER@
+log_level: WARNING
+store_desc: True
+fix_loader_problem: False
+use_mem_limiter: True
+mem_limit: 30
+spiller: False
+spiller_conf: {min: 1, max: 2, staging_min: 1, staging_max: 2}
+state_split_sizes: False
+drop_errored: True
+use_dfs: True
+use_vsa: False
+use_veritesting: False
+stop_found: True
+filter_fake_frees: False
+use_concretizer: False
+
+malloc_sizes: [0x8]
+overflow_sizes: [0]
+input_pre_constraint: False
+input_values: any
+header_size: 8
+mem2chunk_offset: 0
+chunk_fill_size: zero
+vulns: [bad_alloc]
+pocs_path: pocs_target
+
+num_results: 1
