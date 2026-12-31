@@ -1,0 +1,38 @@
+diff --git a/src/sgwrap.c b/src/sgwrap.c
+new file mode 100644
+index 0000000..21e7488
+--- /dev/null
++++ b/src/sgwrap.c
+@@ -0,0 +1,32 @@
++/* sgwrap.c: C allocator symbols for interposition. Upstream's
++ * gnuwrapper.cpp installs the glibc malloc hooks, which glibc 2.34
++ * removed, and guards its whole body to __GLIBC_MINOR__ < 34 - so on
++ * every modern glibc (and musl) libsg.so exported no malloc/free.
++ * These symbols forward to the xx* layer and work under LD_PRELOAD.
++ */
++#include <errno.h>
++#include <stdlib.h>
++#include <unistd.h>
++
++void *xxmalloc(size_t);
++void xxfree(void *);
++void *xxrealloc(void *, size_t);
++void *xxcalloc(size_t, size_t);
++void *xxmemalign(size_t, size_t);
++
++void *malloc(size_t size) { return xxmalloc(size); }
++void free(void *ptr) { xxfree(ptr); }
++void *calloc(size_t nmemb, size_t size) { return xxcalloc(nmemb, size); }
++void *realloc(void *ptr, size_t size) { return xxrealloc(ptr, size); }
++void *memalign(size_t alignment, size_t size) { return xxmemalign(alignment, size); }
++void *aligned_alloc(size_t alignment, size_t size) { return xxmemalign(alignment, size); }
++int posix_memalign(void **memptr, size_t alignment, size_t size) {
++  if ((alignment % sizeof(void *)) != 0 || (alignment & (alignment - 1)) != 0)
++    return EINVAL;
++  void *p = xxmemalign(alignment, size);
++  if (p == NULL)
++    return ENOMEM;
++  *memptr = p;
++  return 0;
++}
++void *valloc(size_t size) { return xxmemalign((size_t)sysconf(_SC_PAGESIZE), size); }
