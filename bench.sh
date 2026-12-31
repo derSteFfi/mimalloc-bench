@@ -284,7 +284,7 @@ function alloc_is_installed { # <path> <name> :verify the allocator library runs
   # every allocation then silently goes to libc
   if test ! -x "$outdir/probe/interpose-probe"; then
     mkdir -p "$outdir/probe"
-    if ! cc -O2 -o "$outdir/probe/interpose-probe" "$benchdir/interpose-probe.c" -ldl; then
+    if ! cc -O2 -fno-plt -Wl,-z,now -o "$outdir/probe/interpose-probe" "$benchdir/interpose-probe.c" -ldl; then
       echo "  the interposition probe could not be built - cannot verify that $1 interposes malloc/free"
       alloc_fail_reason "$2" "the interposition probe could not be built"
       return 1
