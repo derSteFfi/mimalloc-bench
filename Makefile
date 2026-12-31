@@ -129,6 +129,7 @@ hml sn-sec mi-sec mi-dbg mi2-sec mi2-dbg mi3-sec mi3-dbg: %: out/allocs/lib%.$(E
 out/allocs/lib%.$(EXTSO): extern/%/.$$(if $$($$*_PATCH),patched,unpacked) | out/allocs
 	make -C extern/$* $($*_ENV) -j$(PROCS)
 	cp extern/$*/$($*_LIB) $@
+	patchelf --set-soname $(@F) $@
 
 fg_LIB=libfreeguard.$(EXTSO)
 iso_LIB=build/libisoalloc.$(EXTSO)
@@ -206,11 +207,13 @@ out/allocs/libdh.$(EXTSO): extern/dh/.unpacked | out/allocs
 	cmake -S extern/dh -B extern/dh/build -D BUILD_DIEHARDER=1
 	cmake --build extern/dh/build --target dieharder -j $(PROCS)
 	cp extern/dh/build/libdieharder.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #ff: make
 out/allocs/libff.$(EXTSO): extern/ff/.patched | out/allocs
 	make -C extern/ff $(ff_ENV) -j$(PROCS)
 	cp extern/ff/libffmallocnpmt.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #gd: arc4 on arm
 out/allocs/libgd.$(EXTSO): extern/gd/.patched | out/allocs
@@ -219,12 +222,14 @@ ifeq ($(shell uname -m), aarch64)
 endif
 	make -C extern/gd $(gd_ENV) -j$(PROCS)
 	cp extern/gd/libguarder.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #hd: cmake
 out/allocs/libhd.$(EXTSO): extern/hd/.unpacked | out/allocs
 	cmake -S extern/hd -B extern/hd/build -DCMAKE_BUILD_TYPE=Release
 	cmake --build extern/hd/build -j$(PROCS)
 	cp extern/hd/build/libhoard.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #hm/hml (hm light): built from the same source, differently configured
 #ci: native code dies on a CPU other than the builder's - the cache moves the lib across machines
@@ -238,16 +243,19 @@ endif
 out/allocs/libhm.$(EXTSO): extern/hm/.unpacked | out/allocs
 	make -C extern/hm $(hm_ENV) -j$(PROCS)
 	cp extern/hm/out/libhardened_malloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libhml.$(EXTSO): extern/hm/.unpacked | out/allocs
 	make -C extern/hm $(hml_ENV) -j$(PROCS)
 	cp extern/hm/out-light/libhardened_malloc-light.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #je: needs configure
 #je: needs configure
 out/allocs/libje.$(EXTSO): extern/je/config.status | out/allocs
 	make -C extern/je -j$(PROCS)
 	cp extern/je/lib/libjemalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 extern/je/config.status: extern/je/.unpacked
 	cd $(@D) && ./autogen.sh --enable-doc=no --enable-static=no --disable-stats
@@ -256,6 +264,7 @@ extern/je/config.status: extern/je/.unpacked
 out/allocs/liblp.$(EXTSO): extern/lp/.unpacked | out/allocs
 	cd extern/lp/Source/bmalloc/libpas && CC=clang CXX=clang++ LDFLAGS='-lpthread -latomic -pthread' bash ./build.sh -s cmake -v default -t pas_lib
 	cp extern/lp/Source/bmalloc/libpas/build-cmake-default/Release/libpas_lib.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 extern/lp/.unpacked: archives/lp-$(lp_LABEL).clone
 	rm -rf $(@D)
@@ -276,46 +285,55 @@ out/allocs/libmi.$(EXTSO): extern/mi/.unpacked | out/allocs
 	cmake -S extern/mi -B extern/mi/out/release
 	cmake --build extern/mi/out/release --target mimalloc -j$(PROCS)
 	cp extern/mi/out/release/libmimalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi-sec.$(EXTSO): extern/mi/.unpacked | out/allocs
 	cmake -S extern/mi -B extern/mi/out/secure -DMI_SECURE=ON
 	cmake --build extern/mi/out/secure --target mimalloc -j$(PROCS)
 	cp extern/mi/out/secure/libmimalloc-secure.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi-dbg.$(EXTSO): extern/mi/.unpacked | out/allocs
 	cmake -S extern/mi -B extern/mi/out/debug -DMI_CHECK_FULL=ON
 	cmake --build extern/mi/out/debug --target mimalloc -j$(PROCS)
 	cp extern/mi/out/debug/libmimalloc-debug.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi2.$(EXTSO): extern/mi2/.unpacked | out/allocs
 	cmake -S extern/mi2 -B extern/mi2/out/release
 	cmake --build extern/mi2/out/release --target mimalloc -j$(PROCS)
 	cp extern/mi2/out/release/libmimalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi2-sec.$(EXTSO): extern/mi2/.unpacked | out/allocs
 	cmake -S extern/mi2 -B extern/mi2/out/secure -DMI_SECURE=ON
 	cmake --build extern/mi2/out/secure --target mimalloc -j$(PROCS)
 	cp extern/mi2/out/secure/libmimalloc-secure.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi2-dbg.$(EXTSO): extern/mi2/.unpacked | out/allocs
 	cmake -S extern/mi2 -B extern/mi2/out/debug -DMI_CHECK_FULL=ON
 	cmake --build extern/mi2/out/debug --target mimalloc -j$(PROCS)
 	cp extern/mi2/out/debug/libmimalloc-debug.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi3.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cmake -S extern/mi3 -B extern/mi3/out/release
 	cmake --build extern/mi3/out/release --target mimalloc -j$(PROCS)
 	cp extern/mi3/out/release/libmimalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi3-sec.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cmake -S extern/mi3 -B extern/mi3/out/secure -DMI_SECURE=ON
 	cmake --build extern/mi3/out/secure --target mimalloc -j$(PROCS)
 	cp extern/mi3/out/secure/libmimalloc-secure.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 out/allocs/libmi3-dbg.$(EXTSO): extern/mi3/.unpacked | out/allocs
 	cmake -S extern/mi3 -B extern/mi3/out/debug -DMI_CHECK_FULL=ON
 	cmake --build extern/mi3/out/debug --target mimalloc -j$(PROCS)
 	cp extern/mi3/out/debug/libmimalloc-debug.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #mesh: cmake, out of tree
 out/allocs/libmesh.$(EXTSO): extern/mesh/.patched | out/allocs
@@ -324,6 +342,7 @@ out/allocs/libmesh.$(EXTSO): extern/mesh/.patched | out/allocs
 	#mesh: heap_layers is an undeclared include dependency (ExternalProject)
 	cmake --build extern/mesh/out --target heap_layers mesh -j1
 	cp extern/mesh/build/lib/libmesh.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #nomesh: cmake, with meshing switched off, on a fresh unpatched copy
 out/allocs/libnomesh.$(EXTSO): archives/mesh-$(mesh_LABEL).tar.gz | out/allocs
@@ -335,6 +354,7 @@ out/allocs/libnomesh.$(EXTSO): archives/mesh-$(mesh_LABEL).tar.gz | out/allocs
 	#mesh: heap_layers is an undeclared include dependency (ExternalProject)
 	cmake --build extern/nomesh/out --target heap_layers mesh -j1
 	cp extern/nomesh/build/lib/libmesh.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #pa: googlesource +archive URL form - the generic /archive/ shape does not fit
 $(pa_archive):
@@ -351,12 +371,14 @@ out/allocs/libpa.$(EXTSO): extern/pa/.$(if $(pa_PATCH),patched,unpacked) | out/a
 out/allocs/libmng.$(EXTSO): extern/mng/.patched | out/allocs
 	make -C extern/mng $(mng_ENV) -j$(PROCS)
 	cp extern/mng/libmallocng.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 # rmalloc: uses CMake presets
 out/allocs/librmalloc.$(EXTSO): extern/rmalloc/.unpacked | out/allocs
 	cmake -S extern/rmalloc -B extern/rmalloc/build --preset linux-release
 	cmake --build extern/rmalloc/build -j$(PROCS)
 	cp extern/rmalloc/build/lib/release/librmalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #rp: uses ninja, one fix in build.ninja
 #rp: configure.py names the arch dir x86-64 on x86_64, raw uname -m otherwise
@@ -368,18 +390,21 @@ extern/rp/build.ninja: extern/rp/.unpacked
 out/allocs/librp.$(EXTSO): extern/rp/build.ninja | out/allocs
 	cd extern/rp && ninja bin/linux/release/$(rp_ARCH)/librpmalloc.so
 	cp extern/rp/bin/linux/release/$(rp_ARCH)/librpmalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #kp: cmake, builds in kp/out
 out/allocs/libkp.$(EXTSO): extern/kp/.unpacked | out/allocs
 	cmake -S extern/kp -B extern/kp/out -DCMAKE_BUILD_TYPE=Release
 	cmake --build extern/kp/out -j $(PROCS)
 	cp extern/kp/out/libkamepoolalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #sc: gyp -> make
 sc_ENV=BUILDTYPE=Release
 out/allocs/libsc.$(EXTSO): extern/sc/Makefile | out/allocs
 	make -C extern/sc $(sc_ENV) -j$(PROCS)
 	cp extern/sc/out/Release/lib.target/libscalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 extern/sc/Makefile: extern/sc/tools/gyp
 	cd $(@D) && tools/gyp --depth=. scalloc.gyp
@@ -400,12 +425,14 @@ extern/scudo/.unpacked: archives/scudo-$(scudo_LABEL).clone
 out/allocs/libscudo.$(EXTSO): extern/scudo/.unpacked | out/allocs
 	cd extern/scudo/compiler-rt/lib/scudo/standalone && clang++ -flto -fuse-ld=lld -fPIC -fno-exceptions $(CXXFLAGS) -fno-rtti -fvisibility=internal -O3 -I include -shared -o libscudo.$(EXTSO) *.cpp
 	cp extern/scudo/compiler-rt/lib/scudo/standalone/libscudo.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #sm: make, but a fix before
 out/allocs/libsm.$(EXTSO): extern/sm/.patched | out/allocs
 	sed -i "s/-Werror//" extern/sm/Makefile.include
 	make -C extern/sm/release -j$(PROCS) ../release/lib/libsupermalloc.so
 	cp extern/sm/release/lib/libsupermalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #sn: cmake+ninja, builds in sn/release; also builds the checks variant
 extern/sn/release/build.ninja: extern/sn/.unpacked
@@ -414,7 +441,9 @@ extern/sn/release/build.ninja: extern/sn/.unpacked
 out/allocs/libsn.$(EXTSO) out/allocs/libsn-sec.$(EXTSO) &: extern/sn/release/build.ninja | out/allocs
 	cd extern/sn/release && ninja libsnmallocshim.$(EXTSO) libsnmallocshim-checks.$(EXTSO)
 	cp extern/sn/release/libsnmallocshim.$(EXTSO) out/allocs/libsn.$(EXTSO)
+	patchelf --set-soname libsn.$(EXTSO) out/allocs/libsn.$(EXTSO)
 	cp extern/sn/release/libsnmallocshim-checks.$(EXTSO) out/allocs/libsn-sec.$(EXTSO)
+	patchelf --set-soname libsn-sec.$(EXTSO) out/allocs/libsn-sec.$(EXTSO)
 
 #tbb: cmake to configure; the proxy needs libtbbmalloc alongside it
 out/allocs/libtbb.$(EXTSO): extern/tbb/.unpacked | out/allocs
@@ -423,6 +452,7 @@ out/allocs/libtbb.$(EXTSO): extern/tbb/.unpacked | out/allocs
 	cp extern/tbb/bench_release/libtbbmalloc.$(EXTSO) out/allocs/libtbbmalloc.$(EXTSO)
 	cp extern/tbb/bench_release/libtbbmalloc.$(EXTSO).2 out/allocs/
 	cp extern/tbb/bench_release/libtbbmalloc_proxy.$(EXTSO) out/allocs/libtbb.$(EXTSO)
+	patchelf --set-soname libtbb.$(EXTSO) out/allocs/libtbb.$(EXTSO)
 
 #tc: autogen+configure
 extern/tc/configure: extern/tc/.unpacked
@@ -434,6 +464,7 @@ extern/tc/Makefile: extern/tc/configure
 out/allocs/libtc.$(EXTSO): extern/tc/Makefile | out/allocs
 	make -C extern/tc -j $(PROCS) libtcmalloc_minimal.la
 	cp extern/tc/.libs/libtcmalloc_minimal.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #tcg: bazel
 tcg_BAZEL_FLAGS = --disk_cache=$(abspath out/tcg-cache/disk) --repository_cache=$(abspath out/tcg-cache/repos)
@@ -441,16 +472,19 @@ tcg_BAZEL_FLAGS = --disk_cache=$(abspath out/tcg-cache/disk) --repository_cache=
 out/allocs/libtcg.$(EXTSO): extern/tcg/.patched | out/allocs
 	cd extern/tcg && bazel build $(tcg_BAZEL_FLAGS) -c opt tcmalloc //tcmalloc:libtcmalloc.so
 	cp extern/tcg/bazel-bin/tcmalloc/libtcmalloc.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #s: rust workspace
 out/allocs/libs.$(EXTSO): extern/s/.unpacked | out/allocs
 	cd extern/s && cargo build --release --package smalloc-ffi
 	cp extern/s/target/release/libsmalloc_ffi.$(EXTSO) $@
+	patchelf --set-soname $(@F) $@
 
 #yal: custom shell script
 out/allocs/libyal.$(EXTSO): extern/yal/.patched | out/allocs
 	cd extern/yal && ./build.sh -V
 	cp extern/yal/yalloc.so $@
+	patchelf --set-soname $(@F) $@
 
 out/bench:
 	mkdir -p $@
