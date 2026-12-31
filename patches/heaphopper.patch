@@ -127,3 +127,15 @@ diff -urN a/heaphopper/analysis/tracer/tracer.py b/heaphopper/analysis/tracer/tr
  
      # Find write_target
      write_target_var = proj.loader.main_object.get_symbol('write_target')
+diff -urN a/heaphopper/analysis/tracer/tracer.py b/heaphopper/analysis/tracer/tracer.py
+--- a/heaphopper/analysis/tracer/tracer.py	2026-12-31 16:30:00.000000000 +0100
++++ b/heaphopper/analysis/tracer/tracer.py	2026-12-31 16:30:00.000000000 +0100
+@@ -529,7 +531,7 @@
+         concr_addrs = var_dict['malloc_size_addrs'] + var_dict['allocs']
+         sm.use_technique(Concretizer(concr_addrs))
+     if config['spiller']:
+-        if config['dfs']:
++        if config['use_dfs']:
+             src_stash = 'deferred'
+         else:
+             src_stash = 'active'
